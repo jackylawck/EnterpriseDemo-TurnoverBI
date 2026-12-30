@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/jackylawck/EnterpriseDemo-TurnoverBI/schemas/k5-suppression-rules.schema.json",
+  "title": "k=5 Aggregation & Suppression Rule Config Schema",
+  "description": "Reference schema documenting the cell-suppression thresholds, labels, and scope boundaries implemented in EnterpriseDemo-TurnoverBI v0.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "ruleVersion",
+    "kThreshold",
+    "departmentAggregation",
+    "cellSuppression",
+    "tableDisplayControls",
+    "knownLimitations"
+  ],
+  "properties": {
+    "ruleVersion": {
+      "type": "string",
+      "const": "v0.3-desktop-poc"
+    },
+    "kThreshold": {
+      "type": "integer",
+      "minimum": 3,
+      "default": 5
+    },
+    "departmentAggregation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["groupBy", "condition", "targetTemplate", "mode"],
+      "properties": {
+        "groupBy": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "condition": { "type": "string" },
+        "targetTemplate": { "type": "string" },
+        "mode": {
+          "type": "string",
+          "enum": ["static_snapshot_classification"]
+        }
+      }
+    },
+    "cellSuppression": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "primaryRange",
+        "primaryLabel",
+        "secondaryEnabledWhen",
+        "secondaryLabel",
+        "tieBreaker"
+      ],
+      "properties": {
+        "primaryRange": { "type": "string" },
+        "primaryLabel": { "type": "string" },
+        "secondaryEnabledWhen": { "type": "string" },
+        "secondaryLabel": { "type": "string" },
+        "tieBreaker": { "type": "string" }
+      }
+    },
+    "tableDisplayControls": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hideTotals",
+        "lockAuditCardInteractions",
+        "excludeMonthlyDetailOnManagerPage"
+      ],
+      "properties": {
+        "hideTotals": { "type": "boolean" },
+        "lockAuditCardInteractions": { "type": "boolean" },
+        "excludeMonthlyDetailOnManagerPage": { "type": "boolean" }
+      }
+    },
+    "knownLimitations": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1
+    }
+  }
+}
