@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/jackylawck/EnterpriseDemo-TurnoverBI/schemas/employee-master.schema.json",
+  "title": "Employee Master Snapshot (Synthetic Demo Schema)",
+  "description": "Data contract for the 14-column employee snapshot CSV/Excel input used in EnterpriseDemo-TurnoverBI v0.3. Derived columns (e.g., Exit Year) and dimension tables (Dim_Month, Dim_Dept_k5) are generated inside Power BI.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "Snapshot_Month",
+    "Employee_ID",
+    "Business_Unit",
+    "Department",
+    "Staff_Category",
+    "Job_Grade",
+    "Line_Manager_ID",
+    "Performance_Rating",
+    "Hire_Date",
+    "Termination_Date",
+    "Tenure_Days",
+    "Tenure_Bracket",
+    "Separation_Type",
+    "Exit_Reason"
+  ],
+  "properties": {
+    "Snapshot_Month": {
+      "type": "string",
+      "format": "date",
+      "description": "Reporting snapshot month anchor (e.g., 2026-12-01)."
+    },
+    "Employee_ID": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^EMP-[0-9]{4,}$",
+      "description": "De-identified employee identifier (one row per record in v0.3 demo; checked for duplicates by DQ Duplicate ID Groups)."
+    },
+    "Business_Unit": {
+      "type": "string",
+      "enum": [
+        "Operations & Delivery",
+        "Engineering & Commercial",
+        "Corporate & Governance"
+      ],
+      "description": "Top-level business unit used as the parent grouping boundary for k=5 aggregation."
+    },
+    "Department": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Original department name (11 distinct values in the synthetic dataset)."
+    },
+    "Staff_Category": {
+      "type": "string",
+      "enum": [
+        "Frontline Technical",
+        "Salaried Staff"
+      ]
+    },
+    "Job_Grade": {
+      "type": "string",
+      "minLength": 1
+    },
+    "Line_Manager_ID": {
+      "type": ["string", "null"],
+      "description": "De-identified reporting manager reference."
+    },
+    "Performance_Rating": {
+      "type": ["string", "number", "null"]
+    },
+    "Hire_Date": {
+      "type": "string",
+      "format": "date",
+      "description": "Employment start date used in monthly bridge opening and new-hire counts."
+    },
+    "Termination_Date": {
+      "type": ["string", "null"],
+      "format": "date",
+      "description": "Null for active employees; required for separated records and must be on or after Hire_Date."
+    },
+    "Tenure_Days": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Calendar days of service used to identify probation exits (<= 180 days)."
+    },
+    "Tenure_Bracket": {
+      "type": "string",
+      "minLength": 1
+    },
+    "Separation_Type": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Employment status marker; Active records carry value 'Active' and are counted toward Dim_Dept_k5 Active HC."
+    },
+    "Exit_Reason": {
+      "type": ["string", "null"],
+      "enum": [
+        "Career Progression",
+        "Compensation & Benefits",
+        "Contract End",
+        "Management & Communication",
+        "Performance / Probation Fail",
+        "Personal / Relocation",
+        "Workload & Site Pressure",
+        null
+      ],
+      "description": "Null for active records; populated for separated records."
+    }
+  }
+}
