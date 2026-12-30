@@ -1,0 +1,50 @@
+{
+  "_meta": {
+    "status": "reference-template-only",
+    "connectedToLiveTenant": false,
+    "note": "Conceptual Power Automate blueprint for future M365 deployment. Not executed in the local v0.3 Desktop .pbix prototype."
+  },
+  "flowName": "EnterpriseDemo-TurnoverBI_RefreshAuditAlert_Sample",
+  "trigger": {
+    "type": "Recurrence",
+    "frequency": "Month",
+    "interval": 1,
+    "description": "Scheduled monthly check after HRIS snapshot export refresh."
+  },
+  "parameters": {
+    "datasetWorkspaceId": "<AUDIT_OR_BI_WORKSPACE_ID>",
+    "semanticModelId": "<TURNOVER_MODEL_ID>",
+    "stewardChannelWebhook": "<HR_DATA_STEWARD_TEAMS_CHANNEL>",
+    "auditRecipientGroup": "<INTERNAL_AUDIT_OR_HR_STEWARD_GROUP>"
+  },
+  "steps": [
+    {
+      "step": 1,
+      "action": "RefreshSemanticModel",
+      "description": "Trigger scheduled refresh against controlled SharePoint/HRIS staging source."
+    },
+    {
+      "step": 2,
+      "action": "RunDaxAuditQuery",
+      "queries": [
+        "DQ Row Issues (Visible)",
+        "DQ Duplicate ID Groups (Visible)",
+        "MECE Audit (Executive Global)"
+      ],
+      "description": "Evaluate row-level DQ anomalies, duplicate ID groups, and reconciliation status using a service account with audit read scope."
+    },
+    {
+      "step": 3,
+      "action": "Condition_CheckPass",
+      "expression": "dqRowIssues == 0 && dqDuplicateGroups == 0 && meceStatus startsWith 'PASS'",
+      "ifTrue": {
+        "action": "LogRunMetadata",
+        "target": "Audit_Run_Log (separate restricted workspace/list)"
+      },
+      "ifFalse": {
+        "action": "NotifyStewardAndHoldDistribution",
+        "description": "Send exception notice (summary counts only, no employee rows) to HR Data Steward and pause manager report distribution pending review."
+      }
+    }
+  ]
+}
