@@ -2,11 +2,11 @@
 # 治理範圍與法規適用性說明
 
 - **Repository / 儲存庫：** `EnterpriseDemo-TurnoverBI`
-- **Document Version / 文件版本：** `1.1.0`
-- **Prototype Version / 原型版本：** `v0.3` (`v0.3-poc`)
+- **Document Version / 文件版本：** `1.0.0`
+- **Prototype Version / 原型版本：** `1.0.0` 
 - **Live Sandbox / 互動沙盒：** `https://jackylawck.github.io/EnterpriseDemo-TurnoverBI/`
 - **Artifact / 報表檔案：** `TurnoverBI_Demo.pbix`
-- **Machine-Readable Companion / 對應規格檔：** `schemas/governance-applicability.json` (`v1.1.0`)
+- **Machine-Readable Companion / 對應規格檔：** `schemas/governance-applicability.json` (`1.0.0`)
 - **Review Date / 檢視日期：** `2026-12-31`
 
 > **範圍聲明｜Scope Statement：** 本文件依據儲存庫現有檔案（根目錄 `TurnoverBI_Demo.pbix`、14 欄輸入結構、純合成資料狀態及靜態互動頁）撰寫，僅供範圍界定、架構討論與概念驗證之用，**不構成法律意見、正式合規認證或獨立審計結論**。
@@ -50,7 +50,7 @@ Before mapping laws or standards, the actual scope of this prototype must be dis
 
 ## 3. 法規與標準適用性矩陣 | Applicability Matrix
 
-> 以下判定僅針對公開儲存庫內之 `v0.3` 純合成示範原型與靜態互動頁。任何機構如改作真實業務部署，應依其設立地、員工所在法域、系統架構與具體用途，由法務、私隱及資訊安全團隊重新評估。
+> 以下判定僅針對公開儲存庫內之 `1.0.0` 純合成示範原型與靜態互動頁。任何機構如改作真實業務部署，應依其設立地、員工所在法域、系統架構與具體用途，由法務、私隱及資訊安全團隊重新評估。
 
 | 法規／標準 | 類別 | 現況判定 | 理由摘要（中英對照） | 重評觸發條件 | 佐證／對應檔案 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
