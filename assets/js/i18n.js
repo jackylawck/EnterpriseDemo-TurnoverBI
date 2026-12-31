@@ -2,9 +2,11 @@
   "use strict";
 
   function deepFreeze(obj) {
-    if (obj && typeof obj === "object" && !Object.isFrozen(obj)) {
+    if (obj !== null && typeof obj === "object" && !Object.isFrozen(obj)) {
       Object.freeze(obj);
-      Object.keys(obj).forEach((key) => deepFreeze(obj[key]));
+      for (const key of Object.keys(obj)) {
+        deepFreeze(obj[key]);
+      }
     }
     return obj;
   }
@@ -13,6 +15,8 @@
     meta: {
       projectName: "EnterpriseDemo-TurnoverBI",
       version: "0.3",
+      docsVersion: "1.1.0",
+      artifactFile: "TurnoverBI_Demo.pbix",
       totalRecords: 352,
       activeSnapshot: 280,
       totalLeavers: 72
@@ -21,7 +25,7 @@
       role: "Role_Executive_Unmasked",
       viewMode: "unmasked",
       kThreshold: 5,
-      period: "all",
+      period: "2026",
       lockAuditCard: true
     },
     allowedRoles: [
@@ -59,7 +63,7 @@
     "Personal / Relocation"
   ];
 
-  // Exact verified exit-reason counts by role scope
+  // Verified exit-reason counts by role scope
   const REASON_COUNTS = {
     Role_Executive_Unmasked: {
       "Workload & Site Pressure": 24,
@@ -90,14 +94,14 @@
     }
   };
 
-  // Probation exits (<=180 days) verified in v0.3 screenshots
+  // Probation exits (<=180 days) verified against v0.3 prototype output
   const PROBATION_EXITS = {
     Role_Executive_Unmasked: { count: 31, total: 72, share: "43.1%" },
     Role_FieldOps_Manager: { count: 16, total: 36, share: "44.4%" },
     Role_CorpGov_Protected: { count: 0, total: 1, share: "--" }
   };
 
-  // Exact verified 24-month company-wide bridge (2025-01 to 2026-12)
+  // Verified 24-month company-wide bridge (2025-01 to 2026-12)
   const COMPANY_BRIDGE_24M = [
     { ym: "2025-01", year: 2025, open: 166, hires: 4, leavers: 3 },
     { ym: "2025-02", year: 2025, open: 167, hires: 5, leavers: 2 },
@@ -125,7 +129,7 @@
     { ym: "2026-12", year: 2026, open: 274, hires: 8, leavers: 2 }
   ];
 
-  // Exact verified CorpGov 2026 monthly bridge rows (demonstrates cross-page observation)
+  // Verified CorpGov 2026 monthly bridge rows (illustrates cross-page observation)
   const CORPGOV_BRIDGE_2026 = [
     { ym: "2026-01", year: 2026, open: 8, hires: 0, leavers: 0 },
     { ym: "2026-02", year: 2026, open: 8, hires: 0, leavers: 0 },
@@ -141,7 +145,7 @@
     { ym: "2026-12", year: 2026, open: 9, hires: 0, leavers: 0 }
   ];
 
-  // Exact verified FieldOps rows (2025-01 to 2026-01 only; later 2026 months omitted to avoid guessing)
+  // Verified FieldOps rows (2025-01 to 2026-01 only; later 2026 months omitted to avoid guessing)
   const FIELDOPS_BRIDGE_PARTIAL = [
     { ym: "2025-01", year: 2025, open: 75, hires: 3, leavers: 1 },
     { ym: "2025-02", year: 2025, open: 77, hires: 1, leavers: 1 },
@@ -176,7 +180,7 @@
       lockAuditCard: true,
       zh: {
         plain: "展示 2026 全公司未遮罩管理層全景：因下半年集中入職（9 月 19 人、10 月 15 人），用 12 個月月均人數 239.5 計算得全年流失率 18.4%，高於簡單平均口徑的 18.1%。",
-        tech: "對應報表第 1–2 頁（1_Executive_Unmasked 與 2_Monthly_Bridge_Exec）。未套用 k=5 遮罩，所有 11 個原始部門與 7 類離職原因均顯示實數；此視圖在正式環境應與主管報表分開部署。"
+        tech: "對應報表第 1–2 頁（1_Executive_Unmasked 與 2_Monthly_Bridge_Exec）。未套用 k=5 遮罩，所有 11 個原始部門與 7 類離職原因均顯示實數；此視圖在正式環境建議與主管報表分開部署。"
       },
       en: {
         plain: "Shows the unmasked 2026 executive view: because hiring clustered in late 2026 (19 hires in Sep, 15 in Oct), 12-month average headcount (239.5) produces 18.4% turnover versus 18.1% under a simple midpoint average.",
@@ -190,7 +194,7 @@
       period: "all",
       lockAuditCard: true,
       zh: {
-        plain: "切換至部門主管受控視角：財會（4 人）、人力資源（3 人）與內審（2 人）自動合併為 9 人的「企業管治—其他／合併組」，離職 1–4 人的細格統一顯示為 <5（主抑制），並隱藏總計列。",
+        plain: "切換至部門主管受控視角：財會（4 人）、人力資源（3 人）與內審（2 人）歸入 9 人的「企業管治 — 其他／受保護合併組」，離職 1–4 人的細格顯示為 <5（主抑制），並隱藏總計列。",
         tech: "對應第 3 頁（3_Manager_k5_Masked）：11 個原始部門整合為 9 個顯示組別，5 組部門細格與 2 類離職原因觸發主抑制；同時鎖定對賬卡互動，點選單一部門時對賬數字保持 280 / 72。"
       },
       en: {
@@ -205,8 +209,8 @@
       period: "2025",
       lockAuditCard: true,
       zh: {
-        plain: "模擬前線工程主管（Role_FieldOps_Manager）：登入後只看到自己負責的部門（現職 112 人、離職 36 人）；右側離職原因中，少於 5 人的三個類別自動遮罩成 <5（主抑制）。",
-        tech: "透過 Dim_Dept_k5[Department] 單向 RLS 鎖定範圍，連帶全域對賬卡亦只反映 112 / 36。留意 2025 年月均流失率為 16.9%（28 入職、14 離職）；切換至未遮罩視圖即可看見該 3 類原因實數（4 / 3 / 3）。"
+        plain: "模擬前線工程主管（Role_FieldOps_Manager）：登入後只看到負責部門（現職 112 人、離職 36 人）；右側離職原因中，少於 5 人的三個類別遮罩成 <5（主抑制）。",
+        tech: "透過 Dim_Dept_k5[Department] 單向 RLS 鎖定範圍，連帶全域對賬卡亦只反映 112 / 36。已核對 2025 年月均流失率為 16.9%（28 入職、14 離職）；切換至未遮罩視圖即可看見該 3 類原因實數（4 / 3 / 3）。"
       },
       en: {
         plain: "Simulates the Field Operations manager role: only Field Operations (112 active, 36 exits) is visible, and the 3 exit reasons below 5 exits are masked as <5 (Primary Suppressed).",
@@ -221,7 +225,7 @@
       lockAuditCard: true,
       zh: {
         plain: "模擬受保護合併組視角（Role_CorpGov_Protected）：只見到合併後的 9 位現職同事，離職人數與唯一發生的離職原因均顯示為 <5（主抑制），不會暴露具體來自哪一個細部門。",
-        tech: "對賬卡顯示 PASS | 可見範圍 HC (9) | 可見離職 (<5)，確保在受控頁面內不直接點名個別員工或 2–4 人細部門。"
+        tech: "對賬卡顯示 PASS | 可見範圍 HC (9) | 可見離職 (<5)，於受控頁面內不直接點名個別員工或 2–4 人細部門。"
       },
       en: {
         plain: "Simulates the protected corporate group view: only the combined 9 active staff appear, and both the exit count and its single exit reason display as <5 without naming the underlying small department.",
@@ -235,11 +239,11 @@
       period: "2026",
       lockAuditCard: true,
       zh: {
-        plain: "重要觀察：同一位受保護組主管只要切到「未遮罩視圖」（如同在同一個 .pbix 檔內切回第 1–2 頁），立刻就能看到離職其實來自「財務及會計」，且發生於 2026-11（當月流失率 10.5%、全年率 11.4%）。",
-        tech: "此觀察說明視覺層 k=5 遮罩本身不足以成為正式安全邊界。企業在正式環境部署時，建議把管理層報表與主管報表拆分為獨立語意模型與獨立 Power BI App。"
+        plain: "重要觀察：同一位受保護組主管只要切到「未遮罩視圖」（如同在同一個 .pbix 檔內切回第 1–2 頁），就能看到離職其實來自「財務及會計」，且發生於 2026-11（當月流失率 10.5%、全年率 11.4%）。",
+        tech: "此觀察說明視覺層 k=5 遮罩本身不足以作為正式安全邊界。企業在正式環境部署時，建議把管理層報表與主管報表拆分為獨立語意模型與獨立 Power BI App。"
       },
       en: {
-        plain: "Key observation: when the exact same restricted role switches to the Unmasked view (mirroring Pages 1–2 inside the same .pbix), it immediately exposes that the exit came from Finance & Accounting in 2026-11 (10.5% monthly, 11.4% full-year).",
+        plain: "Key observation: when the same restricted role switches to the Unmasked view (mirroring Pages 1–2 inside the same .pbix), it reveals that the exit came from Finance & Accounting in 2026-11 (10.5% monthly, 11.4% full-year).",
         tech: "Demonstrates why visual k=5 masking alone is not a production security boundary. Live deployments should separate executive and manager reports into distinct semantic models and Power BI Apps."
       }
     }
@@ -248,7 +252,7 @@
   const I18N = {
     zh: {
       pageTitle: "離職分析與小樣本保護示範原型 | EnterpriseDemo-TurnoverBI",
-      pageDesc: "以純合成資料（352 筆）示範中小企離職流動分析：24 個月人頭變動橋（月均流失率 15.1% / 18.4%）、動態 k=5 部門合併與小樣本遮罩、雙口徑對賬及靜態 RLS 測試紀錄。",
+      pageDesc: "以 352 筆合成資料示範中小企離職分析：24 個月人頭變動橋（月均流失率 15.1% / 18.4%）、動態 k=5 部門合併與小樣本遮罩、雙口徑對賬及 RLS 角色測試紀錄。非 AI 確定性計算。",
       toggleBtn: "English",
       brandTitle: "離職分析與小樣本保護原型",
       eyebrow: "中小企離職流動分析・純合成資料參考原型（v0.3・非 AI 確定性規則）",
@@ -264,7 +268,7 @@
       pain3: "只改圖表外觀容易忽略跨頁漏數：若把「未遮罩全景頁」與「主管簡化頁」放在同一個報表檔內，切換分頁仍可能看到受限細節。",
       solTitle: "本示範原型提供的實用做法",
       sol1: "建立 24 個月人頭變動橋：按月追蹤期初、入職、離職與期末人數，改以 12 個月月均人數作全年分母，並支援跨年 3 個月滾動平均。",
-      sol2: "自動合併小部門與遮罩細格：現職低於門檻（預設 k=5）的部門自動歸入同業務單元受保護組，明細隱藏總計列，避免單表直接相減。",
+      sol2: "合併小部門與遮罩細格：現職低於門檻（預設 k=5）的部門歸入同業務單元受保護組，明細隱藏總計列，以降低單表直接相減風險。",
       sol3: "分開全域與可見範圍對賬，並如實記錄邊界：鎖定對賬卡互動以免點選某列時跳數，同時把測試發現的跨頁揭露情況完整攤開說明。",
       simTitle: "互動體驗沙盒：切換角色、門檻與視圖，即時觀察數字與保護效果",
       simSub: "免登入、免上傳任何公司資料。點選下方五個情境，或手動切換「角色身分」、「保護門檻 k」及「是否展示未遮罩頁」，所有運算均在瀏覽器本地執行，無資料外傳。",
@@ -296,7 +300,7 @@
       lblPlainTakeaway: "管理與業務重點：",
       lblTechTakeaway: "規則與權限說明：",
       workbenchTitle: "明細試算表、變動橋驗證與口徑試算器",
-      detDeptTitle: "1. 各部門人數與小樣本保護表（Dim_Dept_k5 動態模擬）",
+      detDeptTitle: "1. 各部門人數與小樣本保護表（Dim_Dept_k5 門檻模擬）",
       btnClearDeptPick: "清除部門點選",
       thDeptGroup: "顯示組別／部門名稱",
       thBu: "業務單元",
@@ -326,24 +330,24 @@
       lblCalcMonthlyAvg: "12 個月平均人數",
       btnDownloadPbix: "下載 Power BI 原型 (.pbix)",
       btnExportCsv: "匯出目前變動橋 (.csv · 防公式注入)",
-      btnViewRepo: "查看 GitHub 說明與截圖 →",
-      pbixNote: "備註：.pbix 內僅含 352 筆合成資料，建議以 Power BI Desktop 開啟檢視；正式環境使用真實員工資料前，請參考下方文件進行權限拆分與安全設定。",
+      btnViewRepo: "查看 GitHub 說明與原型 →",
+      pbixNote: "備註：TurnoverBI_Demo.pbix 內僅含 352 筆合成資料，建議以 Power BI Desktop 開啟檢視；正式環境使用真實員工資料前，請參考下方文件進行權限拆分與安全設定。",
       deepTitle: "技術規格、法規適用範圍與資安說明",
       det1Title: "1. 欄位規格、運作流程與治理文件（Schemas, Flows & Docs）",
       det1Desc: "即使不安裝 Power BI Desktop，亦可直接透過以下開放文件檢視欄位定義、保護門檻與控制範圍：",
       linkEmpSchema: "14 欄員工快照輸入結構（JSON Schema Draft 2020-12）",
       linkK5Schema: "k=5 部門合併、主／次級抑制參數與已知限制規格",
-      linkGovJson: "法規與 ISO 標準適用性評估清單（無 AI・純合成資料）",
-      linkFlowDoc: "資料流與揭露控制 5 步說明",
+      linkGovJson: "法規與 ISO 標準適用性評估清單（v1.1.0・無 AI・純合成資料）",
+      linkFlowDoc: "資料流與揭露控制 5 步說明（v1.1.0）",
       linkFlowSample: "未來 Microsoft 365 排程異常通知參考樣板（未接通正式租戶）",
-      linkGovDoc: "中英雙語適用性說明與重評觸發條件",
+      linkGovDoc: "中英雙語適用性說明與重評觸發條件（v1.1.0）",
       linkSecDoc: "資料禁上傳聲明、跨頁揭露限制紀錄與私密通報方式",
       det2Title: "2. 法規與國際標準適用性概覽",
-      det2Disclaimer: "本專案為使用合成資料之確定性示範原型，並非已認證之管理體系。下表按實際技術內容與資料性質標示適用情況，避免過度宣稱：",
+      det2Disclaimer: "本專案為使用合成資料之確定性示範原型，並非已認證之管理體系。下表按實際技術內容與資料性質如實標示適用範圍：",
       thFramework: "法規／標準",
       thApplicability: "現況判定",
       thRationale: "實務說明與重評條件",
-      fw1Name: "EU AI Act / 國家網信辦 AI 規定 / ISO/IEC 42001",
+      fw1Name: "EU AI Act / 國家網信辦 AI 規定 / ISO/IEC 42001:2023",
       fw1Status: "不適用（無 AI）",
       fw1Note: "僅使用確定性公式與靜態角色規則，無機器學習、預測評分或生成式 AI 元件；僅於未來導入預測模型或 Copilot 代理時須重評。",
       fw2Name: "反歧視及僱傭平等法例",
@@ -351,17 +355,17 @@
       fw2Note: "14 欄輸入結構不含性別、年齡、種族、殘疾或家庭崗位等受保護特徵欄位，亦無自動化人事評分決策。",
       fw3Name: "香港 PDPO (Cap. 486) / EU GDPR / 內地個保法",
       fw3Status: "示範檔不適用／真實資料視法域評估",
-      fw3Note: "公開示範頁僅含合成資料；如企業未來接入真實員工名冊或涉及跨境傳送，須由法務與私隱人員按適用法域評估合法基礎、最小化與安全措施。",
-      fw4Name: "ISO/IEC 27001 / ISO/IEC 27701",
+      fw3Note: "公開示範頁僅含合成資料；如企業未來接入真實員工名冊或涉及跨境傳送，通常須由法務與私隱人員按適用法域評估合法基礎、最小化與安全措施。",
+      fw4Name: "ISO/IEC 27001:2022 / ISO/IEC 27701:2025",
       fw4Status: "僅作設計參考",
       fw4Note: "不聲稱通過認證；僅於原型與未來部署建議中參考最小權限、職責分離、限制原始資料匯出及異常紀錄等常見控制方向。",
       fw5Name: "統計揭露控制（小樣本保護 k=5）",
       fw5Status: "已作基礎示範",
-      fw5Note: "已示範部門合併、1–4 主抑制與單格次級保護；並列最小值、外部總數引致的區間收窄及單檔跨頁揭露均列為已知限制。",
+      fw5Note: "已示範部門合併、1–4 主抑制與單格次級保護；並列最小值僅遮蔽 1 格、外部總數引致的區間收窄及單檔跨頁揭露均列為已知限制。",
       det3Title: "3. 展示頁資安防護與代管邊界（Security Posture）",
       sec1: "嚴格內容安全政策（CSP）：設定 default-src 'none' 並封鎖 connect-src、object-src 與 media-src，零 unsafe-inline，亦無任何外部字體、CDN 或追蹤請求。",
       sec2: "零儲存與 DOM 注入防護：不設 Cookie、localStorage 或 sessionStorage；示範資料與多語系字典經 Object.freeze 深層凍結，畫面僅使用 textContent 與安全 DOM API，無 innerHTML 注入面。",
-      sec3: "CSV 公式注入防護與靜態代管邊界：匯出 CSV 自動於 = + - @ 等危險開頭字元前加上單引號；GitHub Pages 不支援自訂 HTTP 回應標頭（如 frame-ancestors），如於企業內網自行代管應在反向代理層補齊。",
+      sec3: "CSV 公式注入防護與靜態代管邊界：匯出 CSV 自動於 = + - @ 等危險開頭字元（含前導空白情況）前加上單引號；GitHub Pages 不支援自訂 HTTP 回應標頭（如 frame-ancestors），如於企業內網自行代管應在反向代理層補齊。",
       footerLeft: "© 2026 EnterpriseDemo-TurnoverBI • Synthetic Non-AI Reference Prototype (v0.3) • MIT License",
       footerDisclaimer: "免責聲明：本專案為離職分析與小樣本保護示範原型，頁面內所有紀錄與部門數值均為合成示範資料，不構成法律、合規認證、資安保證或正式上線建議。",
       footerLink: "查看 GitHub 原始碼與說明文件",
@@ -423,7 +427,7 @@
       auditDriftSelected: "提醒：隨點選縮窄",
       auditDetailLocked: "對賬範圍：{scope}｜現職 {hc}、離職 {lv}（已鎖定，不受點選單列影響）。",
       auditDetailUnlocked: "警告：未鎖定對賬卡！因點選了「{dept}」，對賬卡已縮窄為局部數值（現職 {hc}、離職 {lv}），容易誤導為整體總數。",
-      deptHintMasked: "已按現職 <{k} 自動合併細部門並隱藏總計列；試點選某列，可比較「鎖定／未鎖定」對賬卡差異。",
+      deptHintMasked: "現職低於 {k} 的部門已合併並隱藏總計列；點選任一列可比較「鎖定／未鎖定」對賬卡差異。",
       deptHintUnmasked: "現正顯示未遮罩原始部門；正式環境不應與受控主管報表放於同一檔案。",
       deptTotalHidden: "受控視圖已隱藏表尾總計列，以減少單表直接相減反推小樣本數字的機會（惟外部取得總數時仍可能出現區間收窄）。",
       deptTotalShown: "未遮罩總計：現職 {hc} 人、累計離職 {lv} 人。",
@@ -431,7 +435,7 @@
       reasonHintNoSplit: "說明：已點選單一部門「{dept}」，惟本靜態頁僅收錄全公司、前線工程及受保護組三組已核對明細；目前維持顯示角色層級明細。",
       bridgeNoteCompany: "顯示全公司已核實之 24 個月變動橋（2025-01 至 2026-12）。2026-01 的 3 個月滾動平均為 1.3，反映跨年銜接 2025-11 及 2025-12。注意：24 個月總計列的月均人數（212.5）不宜作單年分母。",
       bridgeNoteCorpGov: "顯示受保護組（Role_CorpGov_Protected）2026 年已核實之 12 個月變動橋：可見離職集中於 2026-11（當月流失率 10.5%、全年率 11.4%）。此為未遮罩跨頁揭露的實例。",
-      bridgeNoteFieldOps: "為免展示未經核對的模擬月數，此處僅列出已截圖核實的 2025-01 至 2026-01（共 13 個月）及 24 個月已核實總計（75 / 73 / 36 / 37 / 112 / 90.4）。",
+      bridgeNoteFieldOps: "為免展示未經核對的模擬月數，此處僅列出原型驗證期間已逐行核實的 2025-01 至 2026-01（共 13 個月）及 24 個月總計（75 / 73 / 36 / 37 / 112 / 90.4）。",
       totalRowLabel: "總計",
       alertCrossPageCorpGov: "偵測到跨頁揭露風險：受保護組在未遮罩視圖中直接露出「財務及會計」1 筆離職（2026-11・工作量及工地壓力）。",
       alertCrossPageFieldOps: "偵測到跨頁揭露風險：前線工程主管在未遮罩視圖中可直接看到原應遮罩的 3 類原因實數（4 / 3 / 3）及試用期離職 16 人。",
@@ -439,7 +443,7 @@
       alertAuditUnlocked: "已關閉「鎖定對賬卡互動」：點選單一部門列將導致對賬數字局部漂移。",
       alertMaskedOk: "已啟用 k={k} 部門合併、細格抑制與隱藏總計；請留意仍存在區間收窄與跨時間差分等統計限制。",
       alertTieNote: "提示：若僅有 1 格觸發主抑制且出現並列最小值，本原型只會遮蔽其中 1 格。",
-      alertNoSecondary: "目前角色範圍內並無大於或等於 k 的對照組可供次級遮罩，因此仍應配合禁止匯出與分開部署。",
+      alertNoSecondary: "目前角色範圍內並無大於或等於 k 的對照組可供次級遮罩，因此仍應配合限制匯出與分開部署。",
       chipPrimary: "主抑制：{n} 格",
       chipSecondary: "次級保護：{n} 格",
       chipGroups: "組別：{n} 組",
@@ -449,7 +453,7 @@
     },
     en: {
       pageTitle: "Turnover Analytics & Small-Cell Protection Prototype | EnterpriseDemo-TurnoverBI",
-      pageDesc: "Synthetic-data turnover analytics prototype (352 rows): 24-month headcount bridge (15.1% / 18.4% turnover), dynamic k=5 department grouping and suppression, dual-scope reconciliation, and static RLS testing notes.",
+      pageDesc: "Synthetic-data turnover analytics prototype (352 rows): 24-month headcount bridge (15.1% / 18.4% turnover), k=5 department grouping and suppression, dual-scope reconciliation, and RLS testing notes. Deterministic non-AI.",
       toggleBtn: "繁體中文",
       brandTitle: "Turnover Analytics & k=5 Prototype",
       eyebrow: "SME Turnover Analytics • Synthetic Data Reference Prototype (v0.3 • Deterministic Non-AI)",
@@ -465,7 +469,7 @@
       pain3: "Visual fixes can miss cross-page exposure: Keeping unmasked executive tabs and masked manager tabs inside the same report file lets restricted roles switch pages to view raw details.",
       solTitle: "What This Reference Prototype Demonstrates",
       sol1: "24-month headcount bridge: Tracks opening, hires, exits, and closing counts monthly, using 12-month average headcount as the annual denominator plus a cross-year 3-month rolling average.",
-      sol2: "Dynamic department grouping and cell suppression: Teams below the active threshold (default k=5) roll up into a business-unit group, with table totals hidden to limit single-table subtraction.",
+      sol2: "Department grouping and cell suppression: Teams below the active threshold (default k=5) roll up into a business-unit group, with table totals hidden to reduce single-table subtraction risk.",
       sol3: "Separated reconciliation and candid limits: Locks audit-card interactions against row clicks and documents cross-page disclosure observations alongside known statistical limits.",
       simTitle: "Interactive Sandbox: Switch Roles, Thresholds & Views Live",
       simSub: "No login or company upload required. Select a preset scenario below or adjust Role, threshold k, and View Mode manually. Everything runs locally in your browser with zero data egress.",
@@ -497,7 +501,7 @@
       lblPlainTakeaway: "Management Takeaway:",
       lblTechTakeaway: "Rule & Access Notes:",
       workbenchTitle: "Interactive Tables, Monthly Bridge & Denominator Calculator",
-      detDeptTitle: "1. Department Counts & Small-Cell Protection (Dim_Dept_k5 Simulation)",
+      detDeptTitle: "1. Department Counts & Small-Cell Protection (Dim_Dept_k5 Threshold Simulation)",
       btnClearDeptPick: "Clear Selection",
       thDeptGroup: "Displayed Group / Department",
       thBu: "Business Unit",
@@ -527,24 +531,24 @@
       lblCalcMonthlyAvg: "12-Month Average HC",
       btnDownloadPbix: "Download Power BI Prototype (.pbix)",
       btnExportCsv: "Export Current Bridge (.csv · Formula-Safe)",
-      btnViewRepo: "View GitHub Repo & Screenshots →",
-      pbixNote: "Note: The .pbix contains 352 synthetic rows only for Power BI Desktop review. Before connecting real employee records, review the documentation below for report separation and access hardening.",
+      btnViewRepo: "View GitHub Repo & Prototype →",
+      pbixNote: "Note: TurnoverBI_Demo.pbix contains 352 synthetic rows only for Power BI Desktop review. Before connecting real employee records, review the documentation below for report separation and access hardening.",
       deepTitle: "Technical Specifications, Regulatory Scope & Security Posture",
       det1Title: "1. Schemas, Process Flow & Governance Docs",
       det1Desc: "Inspect field definitions, suppression parameters, and control boundaries directly without opening Power BI Desktop:",
       linkEmpSchema: "14-column employee snapshot schema (JSON Schema Draft 2020-12)",
       linkK5Schema: "k=5 grouping, primary/secondary suppression rules & known limits",
-      linkGovJson: "Regulatory & ISO applicability manifest (non-AI, synthetic data)",
-      linkFlowDoc: "5-step data flow and disclosure-control overview",
+      linkGovJson: "Regulatory & ISO applicability manifest (v1.1.0, non-AI, synthetic data)",
+      linkFlowDoc: "5-step data flow and disclosure-control overview (v1.1.0)",
       linkFlowSample: "Future M365 refresh/alert flow template (not connected to live tenant)",
-      linkGovDoc: "Bilingual applicability statement and reassessment triggers",
+      linkGovDoc: "Bilingual applicability statement and reassessment triggers (v1.1.0)",
       linkSecDoc: "No-real-data notice, cross-page observations & private reporting",
       det2Title: "2. Regulatory & Standards Applicability Overview",
-      det2Disclaimer: "This repository is a deterministic, synthetic-data prototype—not a certified management system. Applicability reflects actual technical scope without over-claiming:",
+      det2Disclaimer: "This repository is a deterministic, synthetic-data prototype—not a certified management system. Applicability below reflects actual technical scope and data posture:",
       thFramework: "Regulation / Standard",
       thApplicability: "Current Status",
       thRationale: "Practical Assessment & Reassessment Triggers",
-      fw1Name: "EU AI Act / CAC AI Rules / ISO/IEC 42001",
+      fw1Name: "EU AI Act / CAC AI Rules / ISO/IEC 42001:2023",
       fw1Status: "Not Applicable (No AI)",
       fw1Note: "Uses deterministic formulas and static role rules only, with zero ML, scoring, or generative AI. Reassess only if predictive models or Copilot agents are later added.",
       fw2Name: "Anti-Discrimination & Employment Equality Laws",
@@ -552,17 +556,17 @@
       fw2Note: "The 14-column input excludes protected demographic attributes (sex, age, race, disability, family status) and produces no automated employment decisions.",
       fw3Name: "HK PDPO (Cap. 486) / EU GDPR / Mainland PIPL",
       fw3Status: "N/A to Demo / Conditional on Live Data",
-      fw3Note: "Public pages hold synthetic records only. Production ingestion of live or cross-border employee rosters requires legal/privacy review under applicable jurisdictions.",
-      fw4Name: "ISO/IEC 27001 / ISO/IEC 27701",
+      fw3Note: "Public pages hold synthetic records only. Production ingestion of live or cross-border employee rosters typically requires legal/privacy review under applicable jurisdictions.",
+      fw4Name: "ISO/IEC 27001:2022 / ISO/IEC 27701:2025",
       fw4Status: "Design Reference Only",
       fw4Note: "No certification claimed. Common themes such as least privilege, separation of duties, export restriction, and audit logging are referenced conceptually.",
       fw5Name: "Statistical Disclosure Control (k=5)",
       fw5Status: "Basic Demo Implemented",
-      fw5Note: "Demonstrates grouping, primary suppression (1–4), and single-cell secondary masking. Tie-breaking, interval disclosure, and cross-page exposure remain documented limits.",
+      fw5Note: "Demonstrates grouping, primary suppression (1–4), and single-cell secondary masking. Masking one cell on ties, interval disclosure with external totals, and cross-page exposure remain documented limits.",
       det3Title: "3. Static Web Security Posture & Hosting Boundary",
       sec1: "Strict Content Security Policy (CSP): Enforces default-src 'none' blocking connect-src, object-src, and media-src, with zero unsafe-inline and zero external fonts, CDNs, or telemetry.",
       sec2: "Zero Storage & Safe DOM Rendering: Uses no cookies, localStorage, or sessionStorage. Datasets and translations are deep-frozen via Object.freeze; rendering uses textContent and safe DOM APIs with zero innerHTML.",
-      sec3: "CSV Formula Defense & Hosting Boundary: Exported CSV files prefix leading = + - @ characters with a single quote. Because GitHub Pages does not allow custom HTTP headers (e.g., frame-ancestors), self-hosted intranet deployments should enforce them at the reverse proxy.",
+      sec3: "CSV Formula Defense & Hosting Boundary: Exported CSV files prefix leading = + - @ characters (including after leading spaces) with a single quote. Because GitHub Pages does not allow custom HTTP headers (e.g., frame-ancestors), self-hosted intranet deployments should enforce them at the reverse proxy.",
       footerLeft: "© 2026 EnterpriseDemo-TurnoverBI • Synthetic Non-AI Reference Prototype (v0.3) • MIT License",
       footerDisclaimer: "Disclaimer: This turnover analytics and small-cell protection prototype uses synthetic data only. It does not constitute legal advice, compliance certification, security assurance, or production deployment guidance.",
       footerLink: "View GitHub Source & Documentation",
@@ -632,7 +636,7 @@
       reasonHintNoSplit: "Note: \"{dept}\" was selected, but this static page stores verified reason splits only for All, Field Operations, and Protected CorpGov. Showing the role-level breakdown instead.",
       bridgeNoteCompany: "Verified company-wide 24-month bridge (2025-01 to 2026-12). The 2026-01 rolling 3M average (1.3) bridges across 2025-11 and 2025-12. Avoid using the 24M average (212.5) as a single-year turnover denominator.",
       bridgeNoteCorpGov: "Verified 2026 12-month bridge for Role_CorpGov_Protected: the single exit appears in 2026-11 (10.5% monthly, 11.4% full-year), illustrating cross-page exposure.",
-      bridgeNoteFieldOps: "To avoid inventing unverified monthly rows, only the screenshot-verified 2025-01 to 2026-01 rows (13 months) and verified 24M totals (75 / 73 / 36 / 37 / 112 / 90.4) are shown.",
+      bridgeNoteFieldOps: "To avoid presenting unverified monthly rows, only the 13 months verified during prototype testing (2025-01 to 2026-01) and the verified 24M totals (75 / 73 / 36 / 37 / 112 / 90.4) are shown.",
       totalRowLabel: "Total",
       alertCrossPageCorpGov: "Cross-page exposure observed: unmasked view reveals the single exit came from Finance & Accounting (2026-11, Workload & Site Pressure).",
       alertCrossPageFieldOps: "Cross-page exposure observed: unmasked view reveals the 3 masked reason counts (4 / 3 / 3) and 16 probation exits.",
