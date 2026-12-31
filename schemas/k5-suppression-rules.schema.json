@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/jackylawck/EnterpriseDemo-TurnoverBI/schemas/k5-suppression-rules.schema.json",
   "title": "k=5 Grouping & Suppression Rule Config Schema",
-  "description": "Reference schema (aligned with docs v1.1.0) documenting the small-cell thresholds, labels, display controls, and known boundaries implemented in TurnoverBI_Demo.pbix (v0.3).",
+  "description": "Reference schema (aligned with docs v1.0.0) documenting the small-cell thresholds, labels, display controls, and known boundaries implemented in TurnoverBI_Demo.pbix (v1.0.0).",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -115,7 +115,7 @@
   },
   "examples": [
     {
-      "ruleVersion": "v0.3-poc",
+      "ruleVersion": "v1.0.0",
       "kThreshold": 5,
       "departmentAggregation": {
         "groupBy": [
