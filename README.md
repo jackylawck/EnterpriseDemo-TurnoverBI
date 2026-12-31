@@ -3,7 +3,7 @@
 Employee Turnover Analytics & Small-Cell Protection Reference Prototype | 離職分析與小樣本保護參考原型
 
 - **Live Interactive Sandbox / 互動網頁沙盒：** https://jackylawck.github.io/EnterpriseDemo-TurnoverBI/ （純瀏覽器本地運算・中英雙語切換）
-- **Version / 版本：** Prototype `v0.3` · Docs / Schemas / Flow `v1.1.0`
+- **Version / 版本：** `v1.0.0`
 - **Model File / 報表原型：** `TurnoverBI_Demo.pbix`（Power BI Desktop 原型，置於根目錄）
 - **Schemas & Flows / 規格與流程：** `schemas/employee-master.schema.json` · `schemas/k5-suppression-rules.schema.json` · `flows/turnover-governance-flow.md` · `flows/refresh-alert-flow.sample.json`（離線參考樣板）
 - **Governance & Security / 治理與安全：** `docs/GOVERNANCE_AND_APPLICABILITY.md` · `schemas/governance-applicability.json` · `SECURITY.md`
@@ -43,7 +43,7 @@ Small and mid-sized organizations (typically ~100–300 employees) often compile
 
 ## 2. 運作流程 | How It Works
 
-完整處理步驟、關係架構與檔案對應見 `flows/turnover-governance-flow.md` (`v1.1.0`)。模型採單向星型關係加獨立時間表設計：
+完整處理步驟、關係架構與檔案對應見 `flows/turnover-governance-flow.md` (`v1.0.0`)。模型採單向星型關係加獨立時間表設計：
 
 - **`Dim_Dept_k5[Department]` `1 → *` `Employee_Master[Department]`**（單向篩選；關閉雙向套用安全性篩選）。
 - **`Dim_Month`** 為獨立日期維度表（24 列，`2025-01` 至 `2026-12`），不與主表連線。
@@ -122,9 +122,9 @@ Small and mid-sized organizations (typically ~100–300 employees) often compile
 
 ## 5. 治理範圍與正式環境差異 | Governance Scope & Production Considerations
 
-本專案屬無 AI、純合成資料的確定性示範原型，並非已認證之管理體系；詳細判定與重評觸發條件見 `docs/GOVERNANCE_AND_APPLICABILITY.md` 及 `schemas/governance-applicability.json` (`v1.1.0`)。
+本專案屬無 AI、純合成資料的確定性示範原型，並非已認證之管理體系；詳細判定與重評觸發條件見 `docs/GOVERNANCE_AND_APPLICABILITY.md` 及 `schemas/governance-applicability.json` (`v1.0.0`)。
 
-| 項目 | 現況判定／`v0.3` 原型 | 正式環境常見考量 |
+| 項目 | 現況判定／`v1.0.0` 原型 | 正式環境常見考量 |
 | :--- | :--- | :--- |
 | **EU AI Act / 國家網信辦 AI 規定 / `ISO/IEC 42001:2023`** | `NOT_APPLICABLE`（無 AI、ML 或 LLM 元件） | 僅於未來導入預測模型或 Copilot 代理時須重評 |
 | **反歧視及僱傭平等法例** | `NOT_APPLICABLE`（14 欄無受保護人口統計特徵） | 若未來增加性別／年齡等切片，須同步檢視合法目的與門檻 |
@@ -147,19 +147,19 @@ EnterpriseDemo-TurnoverBI/
 │       ├── i18n.js                          # 中英雙語字典與已核實合成統計數據
 │       └── rule-engine.js                   # k 抑制、變動橋計算與 CSV 公式防護
 ├── docs/
-│   └── GOVERNANCE_AND_APPLICABILITY.md      # v1.1.0 雙語適用性說明與重評條件
+│   └── GOVERNANCE_AND_APPLICABILITY.md      # v1.0.0 雙語適用性說明與重評條件
 ├── flows/
 │   ├── refresh-alert-flow.sample.json       # 未來 M365 異常通知樣板（未接通）
-│   └── turnover-governance-flow.md          # v1.1.0 資料流與揭露控制 5 步說明
+│   └── turnover-governance-flow.md          # v1.0.0 資料流與揭露控制 5 步說明
 ├── schemas/
 │   ├── employee-master.schema.json          # 14 欄員工快照輸入契約
-│   ├── governance-applicability.json        # v1.1.0 機器可讀法規與標準清單
+│   ├── governance-applicability.json        # v1.0.0 機器可讀法規與標準清單
 │   └── k5-suppression-rules.schema.json     # k=5 合併、抑制規則與已知限制結構
 ├── index.html                               # GitHub Pages 靜態互動沙盒
 ├── LICENSE                                  # MIT License
 ├── README.md                                # 本說明文件
 ├── SECURITY.md                              # 安全政策、禁上傳聲明與通報渠道
-└── TurnoverBI_Demo.pbix                     # Power BI Desktop v0.3 原型檔
+└── TurnoverBI_Demo.pbix                     # Power BI Desktop v1.0.0 原型檔
 ```
 
 *(註：為保持公開儲存庫簡潔，未收錄靜態桌面截圖；可直接檢視 `TurnoverBI_Demo.pbix` 或上方線上互動沙盒。)*
