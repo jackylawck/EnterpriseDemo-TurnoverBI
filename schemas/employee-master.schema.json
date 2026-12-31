@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/jackylawck/EnterpriseDemo-TurnoverBI/schemas/employee-master.schema.json",
   "title": "Employee Master Snapshot (Synthetic Demo Schema)",
-  "description": "Data contract for the 14-column synthetic employee snapshot input (352 rows: 280 active, 72 exits) used in TurnoverBI_Demo.pbix (v0.3). Excludes protected demographic attributes and real personal data. Derived columns (e.g., Exit Year) and dimension tables (Dim_Month, Dim_Dept_k5) are built inside Power BI.",
+  "description": "Data contract for the 14-column synthetic employee snapshot input (352 rows: 280 active, 72 exits) used in TurnoverBI_Demo.pbix (1.0.0). Excludes protected demographic attributes and real personal data. Derived columns (e.g., Exit Year) and dimension tables (Dim_Month, Dim_Dept_k5) are built inside Power BI.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -31,7 +31,7 @@
       "type": "string",
       "minLength": 1,
       "pattern": "^EMP-[0-9]{4,}$",
-      "description": "De-identified synthetic employee identifier (one row per record in v0.3; checked for duplicates by DQ Duplicate ID Groups)."
+      "description": "De-identified synthetic employee identifier (one row per record in 1.0.0; checked for duplicates by DQ Duplicate ID Groups)."
     },
     "Business_Unit": {
       "type": "string",
