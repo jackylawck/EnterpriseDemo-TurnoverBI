@@ -117,7 +117,7 @@
         <span class="brand-title" data-i18n="brandTitle">離職分析與小樣本保護原型</span>
       </div>
       <nav class="controls" aria-label="Language Switcher">
-        <button type="button" id="langToggle" class="btn-outline" aria-label="Switch language">English</button>
+        <button type="button" id="langToggle" class="btn-outline" aria-label="Switch language to English">English</button>
       </nav>
     </div>
   </header>
@@ -151,7 +151,7 @@
         <h2 data-i18n="solTitle">本示範原型提供的實用做法</h2>
         <ul class="clean-list">
           <li data-i18n="sol1">建立 24 個月人頭變動橋：按月追蹤期初、入職、離職與期末人數，改以 12 個月月均人數作全年分母，並支援跨年 3 個月滾動平均。</li>
-          <li data-i18n="sol2">自動合併小部門與遮罩細格：現職低於門檻（預設 k=5）的部門自動歸入同業務單元受保護組，明細隱藏總計列，避免單表直接相減。</li>
+          <li data-i18n="sol2">合併小部門與遮罩細格：現職低於門檻（預設 k=5）的部門歸入同業務單元受保護組，明細隱藏總計列，以降低單表直接相減風險。</li>
           <li data-i18n="sol3">分開全域與可見範圍對賬，並如實記錄邊界：鎖定對賬卡互動以免點選某列時跳數，同時把測試發現的跨頁揭露情況完整攤開說明。</li>
         </ul>
       </article>
@@ -165,7 +165,7 @@
 
       <noscript>
         <div class="explain-box">
-          <p><strong>需要 JavaScript / JavaScript Required：</strong> 互動沙盒、雙語切換與試算器需啟用瀏覽器 JavaScript；你仍可直接瀏覽下方技術規格連結或下載 <code>TurnoverBI_Demo.pbix</code>。</p>
+          <p><strong>需要 JavaScript / JavaScript Required：</strong> 互動沙盒、雙語切換與試算器需啟用瀏覽器 JavaScript；你仍可展開下方區塊瀏覽技術規格連結或下載 <code>TurnoverBI_Demo.pbix</code>。</p>
         </div>
       </noscript>
 
@@ -222,28 +222,28 @@
           </div>
           <div class="kv">
             <span data-i18n="lblAuditCard">對賬檢查結果</span>
-            <span id="simAuditBadge" class="pill pill-ok">PASS</span>
+            <span id="simAuditBadge" class="pill pill-ok">PASS（全域）</span>
           </div>
-          <p class="micro-note" id="simAuditDetail"></p>
+          <p class="micro-note" id="simAuditDetail">對賬範圍：PASS（全域）｜現職 280、離職 72（已鎖定，不受點選單列影響）。</p>
         </div>
 
         <div class="panel">
           <h3 data-i18n="panelTurnover">2. 流失率口徑對照（月均 vs 簡單平均）</h3>
           <div class="kv">
             <span data-i18n="lblOpeningClosing">期初 → 期末人數</span>
-            <strong id="simOpenClose">166 → 280</strong>
+            <strong id="simOpenClose">207 → 280</strong>
           </div>
           <div class="kv">
             <span data-i18n="lblAvgMonthly">月均人數（新口徑）</span>
-            <strong id="simAvgMonthly">212.5</strong>
+            <strong id="simAvgMonthly">239.5</strong>
           </div>
           <div class="kv">
             <span data-i18n="lblRateMonthly">全年總流失率（月均口徑）</span>
-            <span id="simRateMonthly" class="pill pill-neutral">--</span>
+            <span id="simRateMonthly" class="pill pill-warn">18.4%</span>
           </div>
           <div class="kv">
             <span data-i18n="lblRateSimple">對照：簡單平均口徑</span>
-            <span id="simRateSimple">--</span>
+            <span id="simRateSimple">18.1% (+0.3 pp)</span>
           </div>
           <div class="kv">
             <span data-i18n="lblProbation">試用期離職佔比（≤180 日）</span>
@@ -252,10 +252,10 @@
           <div class="progress-wrap">
             <div class="progress-meta">
               <span data-i18n="lblRateBar">所選年份流失率刻度（以 30% 為上限）</span>
-              <span id="simRateBarText">--</span>
+              <span id="simRateBarText">18.4%</span>
             </div>
             <div class="progress-track">
-              <div id="simRateFill" class="progress-fill pct-0"></div>
+              <div id="simRateFill" class="progress-fill pct-60 warn"></div>
             </div>
           </div>
         </div>
@@ -276,8 +276,8 @@
     <section class="deep-dive" aria-labelledby="workbenchHeading">
       <h2 id="workbenchHeading" data-i18n="workbenchTitle">明細試算表、變動橋驗證與口徑試算器</h2>
 
-      <details open>
-        <summary data-i18n="detDeptTitle">1. 各部門人數與小樣本保護表（Dim_Dept_k5 動態模擬）</summary>
+      <details>
+        <summary data-i18n="detDeptTitle">1. 各部門人數與小樣本保護表（Dim_Dept_k5 門檻模擬）</summary>
         <div class="details-body">
           <div class="toolbar">
             <p class="subtext-inline" id="deptHintText"></p>
@@ -300,7 +300,7 @@
         </div>
       </details>
 
-      <details open>
+      <details>
         <summary data-i18n="detReasonTitle">2. 離職原因分佈與遮罩對照表（Exit_Reason）</summary>
         <div class="details-body">
           <p class="subtext" id="reasonHintText"></p>
@@ -341,7 +341,7 @@
         </div>
       </details>
 
-      <details open>
+      <details>
         <summary data-i18n="detCalcTitle">4. 流失率口徑試算器與原型下載</summary>
         <div class="details-body">
           <p class="subtext" data-i18n="detCalcDesc">輸入貴公司的期初、期末、全年離職與實際月均人數，即時比較「月均口徑」與「簡單平均口徑」的差異（全程本地計算，不儲存或上傳任何數字）。</p>
@@ -369,7 +369,7 @@
             <button type="button" id="btnExportCsv" class="btn-outline" data-i18n="btnExportCsv">匯出目前變動橋 (.csv · 防公式注入)</button>
             <a class="btn-outline" href="https://github.com/jackylawck/EnterpriseDemo-TurnoverBI" target="_blank" rel="noopener noreferrer" data-i18n="btnViewRepo">查看 GitHub 說明與原型 →</a>
           </div>
-          <p class="micro-note" data-i18n="pbixNote">備註：.pbix 內僅含 352 筆合成資料，建議以 Power BI Desktop 開啟檢視；正式環境使用真實員工資料前，請參考下方文件進行權限拆分與安全設定。</p>
+          <p class="micro-note" data-i18n="pbixNote">備註：TurnoverBI_Demo.pbix 內僅含 352 筆合成資料，建議以 Power BI Desktop 開啟檢視；正式環境使用真實員工資料前，請參考下方文件進行權限拆分與安全設定。</p>
         </div>
       </details>
     </section>
@@ -377,26 +377,26 @@
     <section class="deep-dive" aria-labelledby="deepHeading">
       <h2 id="deepHeading" data-i18n="deepTitle">技術規格、法規適用範圍與資安說明</h2>
 
-      <details open>
+      <details>
         <summary data-i18n="det1Title">1. 欄位規格、運作流程與治理文件（Schemas, Flows & Docs）</summary>
         <div class="details-body">
           <p data-i18n="det1Desc">即使不安裝 Power BI Desktop，亦可直接透過以下開放文件檢視欄位定義、保護門檻與控制範圍：</p>
           <ul class="clean-list">
             <li><a href="./schemas/employee-master.schema.json">schemas/employee-master.schema.json</a> — <span data-i18n="linkEmpSchema">14 欄員工快照輸入結構（JSON Schema Draft 2020-12）</span></li>
             <li><a href="./schemas/k5-suppression-rules.schema.json">schemas/k5-suppression-rules.schema.json</a> — <span data-i18n="linkK5Schema">k=5 部門合併、主／次級抑制參數與已知限制規格</span></li>
-            <li><a href="./schemas/governance-applicability.json">schemas/governance-applicability.json</a> — <span data-i18n="linkGovJson">法規與 ISO 標準適用性評估清單（無 AI・純合成資料）</span></li>
-            <li><a href="https://github.com/jackylawck/EnterpriseDemo-TurnoverBI/blob/main/flows/turnover-governance-flow.md" target="_blank" rel="noopener noreferrer">flows/turnover-governance-flow.md</a> — <span data-i18n="linkFlowDoc">資料流與揭露控制 5 步說明</span></li>
+            <li><a href="./schemas/governance-applicability.json">schemas/governance-applicability.json</a> — <span data-i18n="linkGovJson">法規與 ISO 標準適用性評估清單（v1.1.0・無 AI・純合成資料）</span></li>
+            <li><a href="https://github.com/jackylawck/EnterpriseDemo-TurnoverBI/blob/main/flows/turnover-governance-flow.md" target="_blank" rel="noopener noreferrer">flows/turnover-governance-flow.md</a> — <span data-i18n="linkFlowDoc">資料流與揭露控制 5 步說明（v1.1.0）</span></li>
             <li><a href="./flows/refresh-alert-flow.sample.json">flows/refresh-alert-flow.sample.json</a> — <span data-i18n="linkFlowSample">未來 Microsoft 365 排程異常通知參考樣板（未接通正式租戶）</span></li>
-            <li><a href="https://github.com/jackylawck/EnterpriseDemo-TurnoverBI/blob/main/docs/GOVERNANCE_AND_APPLICABILITY.md" target="_blank" rel="noopener noreferrer">docs/GOVERNANCE_AND_APPLICABILITY.md</a> — <span data-i18n="linkGovDoc">中英雙語適用性說明與重評觸發條件</span></li>
+            <li><a href="https://github.com/jackylawck/EnterpriseDemo-TurnoverBI/blob/main/docs/GOVERNANCE_AND_APPLICABILITY.md" target="_blank" rel="noopener noreferrer">docs/GOVERNANCE_AND_APPLICABILITY.md</a> — <span data-i18n="linkGovDoc">中英雙語適用性說明與重評觸發條件（v1.1.0）</span></li>
             <li><a href="https://github.com/jackylawck/EnterpriseDemo-TurnoverBI/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">SECURITY.md</a> — <span data-i18n="linkSecDoc">資料禁上傳聲明、跨頁揭露限制紀錄與私密通報方式</span></li>
           </ul>
         </div>
       </details>
 
-      <details open>
+      <details>
         <summary data-i18n="det2Title">2. 法規與國際標準適用性概覽</summary>
         <div class="details-body">
-          <p data-i18n="det2Disclaimer">本專案為使用合成資料之確定性示範原型，並非已認證之管理體系。下表按實際技術內容與資料性質標示適用情況，避免過度宣稱：</p>
+          <p data-i18n="det2Disclaimer">本專案為使用合成資料之確定性示範原型，並非已認證之管理體系。下表按實際技術內容與資料性質如實標示適用範圍：</p>
           <table class="data-table" aria-label="Regulatory and standards applicability overview">
             <thead>
               <tr>
@@ -407,7 +407,7 @@
             </thead>
             <tbody>
               <tr>
-                <td data-i18n="fw1Name">EU AI Act / 國家網信辦 AI 規定 / ISO/IEC 42001</td>
+                <td data-i18n="fw1Name">EU AI Act / 國家網信辦 AI 規定 / ISO/IEC 42001:2023</td>
                 <td><span class="pill pill-neutral" data-i18n="fw1Status">不適用（無 AI）</span></td>
                 <td data-i18n="fw1Note">僅使用確定性公式與靜態角色規則，無機器學習、預測評分或生成式 AI 元件；僅於未來導入預測模型或 Copilot 代理時須重評。</td>
               </tr>
@@ -419,17 +419,17 @@
               <tr>
                 <td data-i18n="fw3Name">香港 PDPO (Cap. 486) / EU GDPR / 內地個保法</td>
                 <td><span class="pill pill-warn" data-i18n="fw3Status">示範檔不適用／真實資料視法域評估</span></td>
-                <td data-i18n="fw3Note">公開示範頁僅含合成資料；如企業未來接入真實員工名冊或涉及跨境傳送，須由法務與私隱人員按適用法域評估合法基礎、最小化與安全措施。</td>
+                <td data-i18n="fw3Note">公開示範頁僅含合成資料；如企業未來接入真實員工名冊或涉及跨境傳送，通常須由法務與私隱人員按適用法域評估合法基礎、最小化與安全措施。</td>
               </tr>
               <tr>
-                <td data-i18n="fw4Name">ISO/IEC 27001 / ISO/IEC 27701</td>
+                <td data-i18n="fw4Name">ISO/IEC 27001:2022 / ISO/IEC 27701:2025</td>
                 <td><span class="pill pill-info" data-i18n="fw4Status">僅作設計參考</span></td>
                 <td data-i18n="fw4Note">不聲稱通過認證；僅於原型與未來部署建議中參考最小權限、職責分離、限制原始資料匯出及異常紀錄等常見控制方向。</td>
               </tr>
               <tr>
                 <td data-i18n="fw5Name">統計揭露控制（小樣本保護 k=5）</td>
                 <td><span class="pill pill-ok" data-i18n="fw5Status">已作基礎示範</span></td>
-                <td data-i18n="fw5Note">已示範部門合併、1–4 主抑制與單格次級保護；並列最小值、外部總數引致的區間收窄及單檔跨頁揭露均列為已知限制。</td>
+                <td data-i18n="fw5Note">已示範部門合併、1–4 主抑制與單格次級保護；並列最小值僅遮蔽 1 格、外部總數引致的區間收窄及單檔跨頁揭露均列為已知限制。</td>
               </tr>
             </tbody>
           </table>
@@ -442,7 +442,7 @@
           <ul class="clean-list">
             <li data-i18n="sec1">嚴格內容安全政策（CSP）：設定 default-src 'none' 並封鎖 connect-src、object-src 與 media-src，零 unsafe-inline，亦無任何外部字體、CDN 或追蹤請求。</li>
             <li data-i18n="sec2">零儲存與 DOM 注入防護：不設 Cookie、localStorage 或 sessionStorage；示範資料與多語系字典經 Object.freeze 深層凍結，畫面僅使用 textContent 與安全 DOM API，無 innerHTML 注入面。</li>
-            <li data-i18n="sec3">CSV 公式注入防護與靜態代管邊界：匯出 CSV 自動於 = + - @ 等危險開頭字元前加上單引號；GitHub Pages 不支援自訂 HTTP 回應標頭（如 frame-ancestors），如於企業內網自行代管應在反向代理層補齊。</li>
+            <li data-i18n="sec3">CSV 公式注入防護與靜態代管邊界：匯出 CSV 自動於 = + - @ 等危險開頭字元（含前導空白情況）前加上單引號；GitHub Pages 不支援自訂 HTTP 回應標頭（如 frame-ancestors），如於企業內網自行代管應在反向代理層補齊。</li>
           </ul>
         </div>
       </details>
