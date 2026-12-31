@@ -1,7 +1,7 @@
 {
   "manifestId": "EnterpriseDemo-TurnoverBI-Governance-Applicability",
-  "version": "1.1.0",
-  "prototypeVersion": "v0.3-poc",
+  "version": "1.0.0",
+  "prototypeVersion": "1.0.0",
   "repository": "https://github.com/jackylawck/EnterpriseDemo-TurnoverBI",
   "liveDemoUrl": "https://jackylawck.github.io/EnterpriseDemo-TurnoverBI/",
   "artifactFile": "TurnoverBI_Demo.pbix",
