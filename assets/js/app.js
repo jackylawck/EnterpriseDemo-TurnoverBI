@@ -8,8 +8,10 @@
   }
 
   const POLICY = DATA.policy;
-  const ALLOWED_LANGS = new Set(["zh", "en"]);
-  const ALLOWED_CASES = new Set(["s1", "s2", "s3", "s4", "s5"]);
+  const ALLOWED_LANGS = new Set(Object.keys(DATA.i18n || {}).filter((k) => k === "zh" || k === "en"));
+  const ALLOWED_CASES = new Set(Object.keys(DATA.scenarios || {}));
+  const DEFAULT_LANG = ALLOWED_LANGS.has("zh") ? "zh" : Array.from(ALLOWED_LANGS)[0] || "zh";
+  const DEFAULT_CASE = ALLOWED_CASES.has("s1") ? "s1" : Array.from(ALLOWED_CASES)[0] || "";
 
   const params = new URLSearchParams(window.location.search);
   const initialLang = params.get("lang");
@@ -17,13 +19,13 @@
 
   // Ephemeral in-memory state only (zero cookies, browser storage, or network egress)
   const state = {
-    lang: ALLOWED_LANGS.has(initialLang) ? initialLang : "zh",
-    scenario: ALLOWED_CASES.has(initialCase) ? initialCase : "s1",
+    lang: ALLOWED_LANGS.has(initialLang) ? initialLang : DEFAULT_LANG,
+    scenario: ALLOWED_CASES.has(initialCase) ? initialCase : DEFAULT_CASE,
     role: POLICY.defaults.role,
     viewMode: POLICY.defaults.viewMode,
     kThreshold: POLICY.defaults.kThreshold,
     period: POLICY.defaults.period,
-    lockAuditCard: POLICY.defaults.lockAuditCard,
+    lockAuditCard: Boolean(POLICY.defaults.lockAuditCard),
     selectedDeptKey: "",
     latestResult: null
   };
@@ -71,6 +73,14 @@
     btnExportCsv: document.getElementById("btnExportCsv")
   };
 
+  function hasOwn(obj, key) {
+    return Boolean(obj) && Object.prototype.hasOwnProperty.call(obj, key);
+  }
+
+  function lookup(map, key, fallback) {
+    return hasOwn(map, key) ? map[key] : fallback;
+  }
+
   function clearNode(node) {
     while (node && node.firstChild) {
       node.removeChild(node.firstChild);
@@ -86,11 +96,22 @@
 
   function fmt(template, vars) {
     let out = String(template || "");
-    if (!vars) return out;
+    if (!vars || typeof vars !== "object") return out;
     Object.keys(vars).forEach((k) => {
-      out = out.split(`{${k}}`).join(String(vars[k]));
+      const raw = vars[k];
+      const replacement = raw === null || raw === undefined ? "" : String(raw);
+      out = out.split(`{${k}}`).join(replacement);
     });
     return out;
+  }
+
+  function formatSignedPp(val) {
+    const num = Number(val);
+    if (!Number.isFinite(num)) return "--";
+    // formatOneDec normalizes -0.0 to 0.0
+    const text = ENGINE.formatOneDec(num);
+    if (text === "0.0") return "0.0";
+    return num > 0 ? `+${text}` : text;
   }
 
   function setPill(node, text, tone) {
@@ -119,18 +140,18 @@
 
   function localizeGroupName(row, dict) {
     if (row.isAggregated) {
-      const buName = dict.buLabels[row.bu] || row.bu;
+      const buName = lookup(dict.buLabels, row.bu, row.bu);
       return `${buName}${dict.aggSuffix}`;
     }
-    return dict.deptLabels[row.dept] || row.dept;
+    return lookup(dict.deptLabels, row.dept, row.dept);
   }
 
   function localizeBu(bu, dict) {
-    return dict.buLabels[bu] || bu;
+    return lookup(dict.buLabels, bu, bu);
   }
 
   function localizeReason(reason, dict) {
-    return dict.reasonLabels[reason] || reason;
+    return lookup(dict.reasonLabels, reason, reason);
   }
 
   function findMatchingScenarioKey() {
@@ -154,14 +175,18 @@
     if (!window.history || typeof window.history.replaceState !== "function") {
       return;
     }
-    const nextUrl = new URL(window.location.href);
-    nextUrl.searchParams.set("lang", state.lang);
-    if (ALLOWED_CASES.has(state.scenario)) {
-      nextUrl.searchParams.set("case", state.scenario);
-    } else {
-      nextUrl.searchParams.delete("case");
+    try {
+      const nextUrl = new URL(window.location.href);
+      nextUrl.searchParams.set("lang", state.lang);
+      if (ALLOWED_CASES.has(state.scenario)) {
+        nextUrl.searchParams.set("case", state.scenario);
+      } else {
+        nextUrl.searchParams.delete("case");
+      }
+      window.history.replaceState(null, "", nextUrl.toString());
+    } catch (_err) {
+      // Ignore history restrictions under file:// or opaque origins
     }
-    window.history.replaceState(null, "", nextUrl.toString());
   }
 
   function syncControlsFromState() {
@@ -172,9 +197,10 @@
     if (el.lockAuditCard) el.lockAuditCard.checked = Boolean(state.lockAuditCard);
   }
 
-  function loadScenario(scenarioKey) {
-    const key = ALLOWED_CASES.has(scenarioKey) ? scenarioKey : "s1";
-    const sc = DATA.scenarios[key];
+  function applyScenarioState(scenarioKey) {
+    const key = ALLOWED_CASES.has(scenarioKey) ? scenarioKey : DEFAULT_CASE;
+    const sc = lookup(DATA.scenarios, key, null);
+    if (!sc) return;
     state.scenario = key;
     state.role = sc.role;
     state.viewMode = sc.viewMode;
@@ -182,49 +208,38 @@
     state.period = sc.period;
     state.lockAuditCard = Boolean(sc.lockAuditCard);
     state.selectedDeptKey = "";
+  }
+
+  function loadScenario(scenarioKey) {
+    applyScenarioState(scenarioKey);
     syncControlsFromState();
     renderAll();
   }
 
+  function populateSelect(selectEl, values, labelFn) {
+    if (!selectEl) return;
+    clearNode(selectEl);
+    const frag = document.createDocumentFragment();
+    values.forEach((val) => {
+      const opt = createEl("option", "", labelFn(val));
+      opt.value = String(val);
+      frag.appendChild(opt);
+    });
+    selectEl.appendChild(frag);
+  }
+
   function populateSelectOptions() {
     const dict = DATA.i18n[state.lang];
-
-    if (el.roleSelect) {
-      clearNode(el.roleSelect);
-      POLICY.allowedRoles.forEach((roleKey) => {
-        const opt = createEl("option", "", dict.roleLabels[roleKey] || roleKey);
-        opt.value = roleKey;
-        el.roleSelect.appendChild(opt);
-      });
-    }
-
-    if (el.viewModeSelect) {
-      clearNode(el.viewModeSelect);
-      POLICY.allowedViewModes.forEach((modeKey) => {
-        const opt = createEl("option", "", dict.viewModeLabels[modeKey] || modeKey);
-        opt.value = modeKey;
-        el.viewModeSelect.appendChild(opt);
-      });
-    }
-
-    if (el.kThresholdSelect) {
-      clearNode(el.kThresholdSelect);
-      POLICY.allowedKThresholds.forEach((kVal) => {
-        const opt = createEl("option", "", `k = ${kVal}`);
-        opt.value = String(kVal);
-        el.kThresholdSelect.appendChild(opt);
-      });
-    }
-
-    if (el.periodSelect) {
-      clearNode(el.periodSelect);
-      POLICY.allowedPeriods.forEach((pKey) => {
-        const opt = createEl("option", "", dict.periodLabels[pKey] || pKey);
-        opt.value = pKey;
-        el.periodSelect.appendChild(opt);
-      });
-    }
-
+    populateSelect(el.roleSelect, POLICY.allowedRoles, (roleKey) =>
+      lookup(dict.roleLabels, roleKey, roleKey)
+    );
+    populateSelect(el.viewModeSelect, POLICY.allowedViewModes, (modeKey) =>
+      lookup(dict.viewModeLabels, modeKey, modeKey)
+    );
+    populateSelect(el.kThresholdSelect, POLICY.allowedKThresholds, (kVal) => `k = ${kVal}`);
+    populateSelect(el.periodSelect, POLICY.allowedPeriods, (pKey) =>
+      lookup(dict.periodLabels, pKey, pKey)
+    );
     syncControlsFromState();
   }
 
@@ -235,15 +250,20 @@
     const b = res.bridge.summary;
     const a = res.audit;
     const k = res.kThreshold;
+    const isMasked = res.viewMode === "masked";
 
     const totalSuppressed = d.suppressedTotal + r.suppressedTotal;
+    const isBridgeRateMasked = isMasked && b.leavers > 0 && b.leavers < k;
 
-    if (el.simActiveHc) el.simActiveHc.textContent = String(d.activeTotal);
+    if (el.simActiveHc) {
+      el.simActiveHc.textContent = isMasked
+        ? ENGINE.formatMaskedCount(d.activeTotal, k)
+        : String(d.activeTotal);
+    }
     if (el.simLeavers) {
-      el.simLeavers.textContent =
-        res.viewMode === "masked"
-          ? ENGINE.formatMaskedCount(d.leaversTotal, k)
-          : String(d.leaversTotal);
+      el.simLeavers.textContent = isMasked
+        ? ENGINE.formatMaskedCount(d.leaversTotal, k)
+        : String(d.leaversTotal);
     }
     if (el.simGroupCount) {
       setPill(el.simGroupCount, `${d.groupCount} / ${d.rawDeptCount}`, "info");
@@ -287,44 +307,51 @@
     }
 
     if (el.simOpenClose) {
-      el.simOpenClose.textContent =
-        b.open !== null && b.close !== null ? `${b.open} → ${b.close}` : "--";
+      if (b.open !== null && b.close !== null) {
+        const openTxt = isMasked ? ENGINE.formatMaskedCount(b.open, k) : String(b.open);
+        const closeTxt = isMasked ? ENGINE.formatMaskedCount(b.close, k) : String(b.close);
+        el.simOpenClose.textContent = `${openTxt} → ${closeTxt}`;
+      } else {
+        el.simOpenClose.textContent = "--";
+      }
     }
     if (el.simAvgMonthly) {
       el.simAvgMonthly.textContent =
-        b.avgMonthly !== null ? ENGINE.formatOneDec(b.avgMonthly) : "--";
+        b.avgMonthly !== null && (!isMasked || b.avgMonthly >= k)
+          ? ENGINE.formatOneDec(b.avgMonthly)
+          : "--";
     }
 
     if (el.simRateMonthly) {
-      if (b.rateMonthly !== null) {
+      if (b.rateMonthly !== null && !isBridgeRateMasked) {
         const tone = b.rateMonthly >= 0.2 ? "fail" : b.rateMonthly >= 0.15 ? "warn" : "ok";
         setPill(el.simRateMonthly, ENGINE.formatPct(b.rateMonthly), tone);
       } else {
-        setPill(el.simRateMonthly, "--", "neutral");
+        setPill(el.simRateMonthly, isBridgeRateMasked ? `-- (<${k})` : "--", "neutral");
       }
     }
 
     if (el.simRateSimple) {
-      if (b.rateSimple !== null && b.diffPp !== null) {
-        const sign = b.diffPp >= 0 ? "+" : "";
-        el.simRateSimple.textContent = `${ENGINE.formatPct(b.rateSimple)} (${sign}${b.diffPp.toFixed(1)} pp)`;
+      if (b.rateSimple !== null && b.diffPp !== null && !isBridgeRateMasked) {
+        el.simRateSimple.textContent = `${ENGINE.formatPct(b.rateSimple)} (${formatSignedPp(b.diffPp)} pp)`;
       } else {
         el.simRateSimple.textContent = "--";
       }
     }
 
     if (el.simProbation) {
-      if (res.role === "Role_CorpGov_Protected" && res.viewMode === "masked") {
+      const prob = res.probation || { count: 0, total: 0, share: "--" };
+      if (isMasked && (res.role === "Role_CorpGov_Protected" || (prob.count > 0 && prob.count < k))) {
         el.simProbation.textContent = "--";
-      } else if (res.probation.share === "--") {
-        el.simProbation.textContent = `${res.probation.count} / ${res.probation.total} (--)`;
+      } else if (prob.share === "--") {
+        el.simProbation.textContent = `${prob.count} / ${prob.total} (--)`;
       } else {
-        el.simProbation.textContent = `${res.probation.count} (${res.probation.share})`;
+        el.simProbation.textContent = `${prob.count} (${prob.share})`;
       }
     }
 
     if (el.simRateBarText && el.simRateFill) {
-      if (b.rateMonthly !== null) {
+      if (b.rateMonthly !== null && !isBridgeRateMasked) {
         const ratePct = ENGINE.formatPct(b.rateMonthly);
         const bucket = Math.min(
           100,
@@ -342,10 +369,12 @@
 
     if (el.simAlertsList) {
       clearNode(el.simAlertsList);
+      const alertFrag = document.createDocumentFragment();
       res.alerts.forEach((al) => {
-        const text = fmt(dict[al.key] || al.key, al.params);
-        el.simAlertsList.appendChild(createEl("li", `trigger-item ${al.tone}`, text));
+        const text = fmt(lookup(dict, al.key, al.key), al.params);
+        alertFrag.appendChild(createEl("li", `trigger-item ${al.tone}`, text));
       });
+      el.simAlertsList.appendChild(alertFrag);
     }
 
     if (el.simStatusChips) {
@@ -370,9 +399,11 @@
           cls: "ok"
         }
       ];
+      const chipFrag = document.createDocumentFragment();
       chips.forEach((c) => {
-        el.simStatusChips.appendChild(createEl("span", `dist-chip ${c.cls}`, c.label));
+        chipFrag.appendChild(createEl("span", `dist-chip ${c.cls}`, c.label));
       });
+      el.simStatusChips.appendChild(chipFrag);
     }
 
     if (el.simPlain) {
@@ -381,8 +412,8 @@
       } else {
         el.simPlain.textContent =
           state.lang === "en"
-            ? `Custom view: ${dict.roleLabels[res.role]} / ${dict.viewModeLabels[res.viewMode]} / k=${res.kThreshold} / ${dict.periodLabels[res.period]}. Review the alerts and tables below for current scope effects.`
-            : `自訂組合：${dict.roleLabels[res.role]}／${dict.viewModeLabels[res.viewMode]}／k=${res.kThreshold}／${dict.periodLabels[res.period]}。請查看上方提示與下方明細表。`;
+            ? `Custom view: ${lookup(dict.roleLabels, res.role, res.role)} / ${lookup(dict.viewModeLabels, res.viewMode, res.viewMode)} / k=${res.kThreshold} / ${lookup(dict.periodLabels, res.period, res.period)}. Review the alerts and tables below for current scope effects.`
+            : `自訂組合：${lookup(dict.roleLabels, res.role, res.role)}／${lookup(dict.viewModeLabels, res.viewMode, res.viewMode)}／k=${res.kThreshold}／${lookup(dict.periodLabels, res.period, res.period)}。請查看上方提示與下方明細表。`;
       }
     }
 
@@ -436,6 +467,7 @@
     if (!el.deptTableBody) return;
     clearNode(el.deptTableBody);
 
+    const frag = document.createDocumentFragment();
     d.rows.forEach((row) => {
       const isSelected = row.key === res.selectedDeptKey;
       const tr = createEl("tr", isSelected ? "selected-row" : "");
@@ -465,20 +497,22 @@
       const badgeKey = row.leaverState;
       setPill(
         pill,
-        fmt(dict.statusLabels[badgeKey] || badgeKey, { k }),
+        fmt(lookup(dict.statusLabels, badgeKey, badgeKey), { k }),
         stateTone(badgeKey)
       );
       tdState.appendChild(pill);
       tr.appendChild(tdState);
 
       const tdBtn = createEl("td", "center");
+      const btnText = isSelected ? dict.btnPicked : dict.btnPick;
       const pickBtn = createEl(
         "button",
         `btn-outline btn-sm${isSelected ? " active-pick" : ""}`,
-        isSelected ? dict.btnPicked : dict.btnPick
+        btnText
       );
       pickBtn.type = "button";
       pickBtn.setAttribute("aria-pressed", String(isSelected));
+      pickBtn.setAttribute("aria-label", `${displayName}: ${btnText}`);
       pickBtn.addEventListener("click", () => {
         state.selectedDeptKey = isSelected ? "" : row.key;
         renderAll();
@@ -486,7 +520,7 @@
       tdBtn.appendChild(pickBtn);
       tr.appendChild(tdBtn);
 
-      el.deptTableBody.appendChild(tr);
+      frag.appendChild(tr);
     });
 
     if (res.viewMode === "unmasked") {
@@ -497,8 +531,10 @@
       trTot.appendChild(createEl("td", "center", String(d.leaversTotal)));
       trTot.appendChild(createEl("td", "center", "—"));
       trTot.appendChild(createEl("td", "center", "—"));
-      el.deptTableBody.appendChild(trTot);
+      frag.appendChild(trTot);
     }
+
+    el.deptTableBody.appendChild(frag);
 
     if (el.deptTotalNote) {
       el.deptTotalNote.textContent =
@@ -526,6 +562,7 @@
     if (!el.reasonTableBody) return;
     clearNode(el.reasonTableBody);
 
+    const frag = document.createDocumentFragment();
     r.rows.forEach((row) => {
       const tr = createEl("tr");
       tr.appendChild(createEl("td", "", localizeReason(row.reason, dict)));
@@ -547,13 +584,13 @@
       const pill = createEl("span");
       setPill(
         pill,
-        fmt(dict.statusLabels[row.state] || row.state, { k }),
+        fmt(lookup(dict.statusLabels, row.state, row.state), { k }),
         stateTone(row.state)
       );
       tdState.appendChild(pill);
       tr.appendChild(tdState);
 
-      el.reasonTableBody.appendChild(tr);
+      frag.appendChild(tr);
     });
 
     if (res.viewMode === "unmasked") {
@@ -562,8 +599,10 @@
       trTot.appendChild(createEl("td", "center", String(r.totalLeavers)));
       trTot.appendChild(createEl("td", "center", "100.0%"));
       trTot.appendChild(createEl("td", "center", "—"));
-      el.reasonTableBody.appendChild(trTot);
+      frag.appendChild(trTot);
     }
+
+    el.reasonTableBody.appendChild(frag);
   }
 
   function renderBridgeTable(res) {
@@ -571,7 +610,11 @@
     const br = res.bridge;
 
     if (el.bridgeScopeNote) {
-      el.bridgeScopeNote.textContent = dict[br.noteKey] || "";
+      el.bridgeScopeNote.textContent = lookup(dict, br.noteKey, "");
+    }
+
+    if (el.btnExportCsv) {
+      el.btnExportCsv.disabled = br.rows.length === 0;
     }
 
     if (!el.bridgeTableBody) return;
@@ -579,13 +622,18 @@
 
     if (br.rows.length === 0) {
       const trEmpty = createEl("tr");
-      const td = createEl("td", "center", "--");
+      const msg =
+        state.lang === "en"
+          ? "No verified monthly rows for the selected year and role (switch period to 2026)."
+          : "此角色於所選年份並無已核實之單月明細（請將變動橋年份切換至 2026）。";
+      const td = createEl("td", "center", msg);
       td.colSpan = 9;
       trEmpty.appendChild(td);
       el.bridgeTableBody.appendChild(trEmpty);
       return;
     }
 
+    const frag = document.createDocumentFragment();
     br.rows.forEach((row) => {
       const tr = createEl("tr");
       tr.appendChild(createEl("td", "", row.ym));
@@ -603,7 +651,7 @@
           row.rolling3m !== null ? ENGINE.formatOneDec(row.rolling3m) : "--"
         )
       );
-      el.bridgeTableBody.appendChild(tr);
+      frag.appendChild(tr);
     });
 
     const s = br.summary;
@@ -620,8 +668,10 @@
         createEl("td", "num", s.rateMonthly !== null ? ENGINE.formatPct(s.rateMonthly) : "--")
       );
       trTot.appendChild(createEl("td", "num", "--"));
-      el.bridgeTableBody.appendChild(trTot);
+      frag.appendChild(trTot);
     }
+
+    el.bridgeTableBody.appendChild(frag);
   }
 
   function renderCalculator() {
@@ -652,8 +702,7 @@
 
     const monthlyRateText = ENGINE.formatPct(res.rateMonthly);
     const simpleRateText = ENGINE.formatPct(res.rateSimple);
-    const diffSign = res.diffPp >= 0 ? "+" : "";
-    const diffText = `${diffSign}${res.diffPp.toFixed(1)}`;
+    const diffText = formatSignedPp(res.diffPp);
     const dict = DATA.i18n[state.lang];
 
     const p1 = createEl("p");
@@ -690,11 +739,15 @@
     }
     if (el.toggle) {
       el.toggle.textContent = dict.toggleBtn;
+      el.toggle.setAttribute(
+        "aria-label",
+        state.lang === "zh" ? "Switch language to English" : "切換語言至繁體中文"
+      );
     }
 
     document.querySelectorAll("[data-i18n]").forEach((node) => {
       const key = node.getAttribute("data-i18n");
-      if (Object.prototype.hasOwnProperty.call(dict, key)) {
+      if (hasOwn(dict, key)) {
         node.textContent = dict[key];
       }
     });
@@ -740,31 +793,43 @@
 
   if (el.roleSelect) {
     el.roleSelect.addEventListener("change", (ev) => {
-      state.role = ev.target.value;
-      state.selectedDeptKey = "";
-      onManualChange();
+      const nextRole = ev.target.value;
+      if (POLICY.allowedRoles.includes(nextRole)) {
+        state.role = nextRole;
+        state.selectedDeptKey = "";
+        onManualChange();
+      }
     });
   }
 
   if (el.viewModeSelect) {
     el.viewModeSelect.addEventListener("change", (ev) => {
-      state.viewMode = ev.target.value;
-      onManualChange();
+      const nextMode = ev.target.value;
+      if (POLICY.allowedViewModes.includes(nextMode)) {
+        state.viewMode = nextMode;
+        onManualChange();
+      }
     });
   }
 
   if (el.kThresholdSelect) {
     el.kThresholdSelect.addEventListener("change", (ev) => {
-      state.kThreshold = Number(ev.target.value);
-      state.selectedDeptKey = "";
-      onManualChange();
+      const nextK = Number(ev.target.value);
+      if (POLICY.allowedKThresholds.includes(nextK)) {
+        state.kThreshold = nextK;
+        state.selectedDeptKey = "";
+        onManualChange();
+      }
     });
   }
 
   if (el.periodSelect) {
     el.periodSelect.addEventListener("change", (ev) => {
-      state.period = ev.target.value;
-      onManualChange();
+      const nextPeriod = ev.target.value;
+      if (POLICY.allowedPeriods.includes(nextPeriod)) {
+        state.period = nextPeriod;
+        onManualChange();
+      }
     });
   }
 
@@ -784,7 +849,7 @@
 
   if (el.btnReset) {
     el.btnReset.addEventListener("click", () => {
-      loadScenario("s1");
+      loadScenario(DEFAULT_CASE);
       syncUrlState();
     });
   }
@@ -797,10 +862,11 @@
 
   if (el.btnExportCsv) {
     el.btnExportCsv.addEventListener("click", () => {
-      if (!state.latestResult) return;
+      const res = state.latestResult;
+      if (!res || !res.bridge || res.bridge.rows.length === 0) return;
       const dict = DATA.i18n[state.lang];
       const csvContent = ENGINE.buildCsvExport(
-        state.latestResult.bridge,
+        res.bridge,
         dict.csvHeaders,
         dict.totalRowLabel
       );
@@ -808,14 +874,17 @@
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `TurnoverBI_Bridge_${state.role}_${state.period}_${state.lang}.csv`;
+      link.download = `TurnoverBI_Bridge_${res.role}_${res.period}_${state.lang}.csv`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      URL.revokeObjectURL(url);
+      window.setTimeout(() => {
+        URL.revokeObjectURL(url);
+      }, 1000);
     });
   }
 
-  loadScenario(state.scenario);
+  // Initialize state once before first full language & DOM render
+  applyScenarioState(state.scenario);
   renderLanguage();
 })();
