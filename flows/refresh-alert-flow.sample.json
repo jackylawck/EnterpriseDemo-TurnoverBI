@@ -1,27 +1,31 @@
 {
   "_meta": {
+    "version": "1.1.0",
     "status": "reference-template-only",
     "connectedToLiveTenant": false,
-    "note": "Conceptual Power Automate blueprint for future M365 deployment. Not executed in the local v0.3 Desktop .pbix prototype."
+    "artifactFile": "TurnoverBI_Demo.pbix",
+    "reviewDate": "2026-12-31",
+    "dataPosture": "summary-counts-only-no-employee-rows",
+    "note": "Conceptual Power Automate blueprint for future Microsoft 365 deployment. Not executed in the local TurnoverBI_Demo.pbix prototype or static GitHub Pages sandbox."
   },
   "flowName": "EnterpriseDemo-TurnoverBI_RefreshAuditAlert_Sample",
   "trigger": {
     "type": "Recurrence",
     "frequency": "Month",
     "interval": 1,
-    "description": "Scheduled monthly check after HRIS snapshot export refresh."
+    "description": "Scheduled monthly check after controlled HRIS snapshot export refresh."
   },
   "parameters": {
-    "datasetWorkspaceId": "<AUDIT_OR_BI_WORKSPACE_ID>",
-    "semanticModelId": "<TURNOVER_MODEL_ID>",
+    "datasetWorkspaceId": "<BI_WORKSPACE_ID>",
+    "semanticModelId": "<TURNOVER_SEMANTIC_MODEL_ID>",
     "stewardChannelWebhook": "<HR_DATA_STEWARD_TEAMS_CHANNEL>",
-    "auditRecipientGroup": "<INTERNAL_AUDIT_OR_HR_STEWARD_GROUP>"
+    "auditStoreTarget": "<RESTRICTED_AUDIT_LOG_WORKSPACE_OR_LIST>"
   },
   "steps": [
     {
       "step": 1,
       "action": "RefreshSemanticModel",
-      "description": "Trigger scheduled refresh against controlled SharePoint/HRIS staging source."
+      "description": "Trigger scheduled refresh against the controlled SharePoint or HRIS staging source."
     },
     {
       "step": 2,
@@ -31,18 +35,20 @@
         "DQ Duplicate ID Groups (Visible)",
         "MECE Audit (Executive Global)"
       ],
-      "description": "Evaluate row-level DQ anomalies, duplicate ID groups, and reconciliation status using a service account with audit read scope."
+      "description": "Evaluate row-level data-quality counts, duplicate ID groups, and reconciliation status using a scoped service identity."
     },
     {
       "step": 3,
       "action": "Condition_CheckPass",
-      "expression": "dqRowIssues == 0 && dqDuplicateGroups == 0 && meceStatus startsWith 'PASS'",
+      "expression": "dqRowIssues == 0 && dqDuplicateGroups == 0 && startsWith(meceStatus, 'PASS')",
       "ifTrue": {
         "action": "LogRunMetadata",
-        "target": "Audit_Run_Log (separate restricted workspace/list)"
+        "target": "auditStoreTarget",
+        "payload": "timestamp, ruleVersion, dqCounts, meceStatus (summary only)"
       },
       "ifFalse": {
         "action": "NotifyStewardAndHoldDistribution",
+        "target": "stewardChannelWebhook",
         "description": "Send exception notice (summary counts only, no employee rows) to HR Data Steward and pause manager report distribution pending review."
       }
     }
