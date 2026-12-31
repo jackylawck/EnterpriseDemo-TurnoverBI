@@ -2,8 +2,8 @@
 # 離職分析與揭露控制運作流程
 
 - **Repository / 儲存庫：** `EnterpriseDemo-TurnoverBI`
-- **Document Version / 文件版本：** `1.1.0`
-- **Prototype Version / 原型版本：** `v0.3` (`v0.3-poc`)
+- **Document Version / 文件版本：** `1.0.0`
+- **Prototype Version / 原型版本：** `1.0.0`
 - **Artifact / 報表檔案：** `TurnoverBI_Demo.pbix`
 - **Companion Sample Flow / 參考流程樣板：** `flows/refresh-alert-flow.sample.json` (`connectedToLiveTenant: false`)
 - **Review Date / 檢視日期：** `2026-12-31`
