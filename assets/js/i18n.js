@@ -14,8 +14,8 @@
   const POLICY = {
     meta: {
       projectName: "EnterpriseDemo-TurnoverBI",
-      version: "0.3",
-      docsVersion: "1.1.0",
+      version: "1.0.0",
+      docsVersion: "1.0.0",
       artifactFile: "TurnoverBI_Demo.pbix",
       totalRecords: 352,
       activeSnapshot: 280,
@@ -38,7 +38,7 @@
     allowedPeriods: ["all", "2025", "2026"]
   };
 
-  // Verified v0.3 synthetic dataset summaries (Zero PII)
+  // Verified v1.0.0 synthetic dataset summaries (Zero PII)
   const DEPARTMENTS = [
     { bu: "Operations & Delivery", dept: "Project Delivery", active: 58, leavers: 13 },
     { bu: "Operations & Delivery", dept: "Field Operations", active: 112, leavers: 36 },
@@ -94,7 +94,7 @@
     }
   };
 
-  // Probation exits (<=180 days) verified against v0.3 prototype output
+  // Probation exits (<=180 days) verified against v1.0.0 prototype output
   const PROBATION_EXITS = {
     Role_Executive_Unmasked: { count: 31, total: 72, share: "43.1%" },
     Role_FieldOps_Manager: { count: 16, total: 36, share: "44.4%" },
@@ -210,11 +210,11 @@
       lockAuditCard: true,
       zh: {
         plain: "模擬前線工程主管（Role_FieldOps_Manager）：登入後只看到負責部門（現職 112 人、離職 36 人）；右側離職原因中，少於 5 人的三個類別遮罩成 <5（主抑制）。",
-        tech: "透過 Dim_Dept_k5[Department] 單向 RLS 鎖定範圍，連帶全域對賬卡亦只反映 112 / 36。已核對 2025 年月均流失率為 16.9%（28 入職、14 離職）；切換至未遮罩視圖即可看見該 3 類原因實數（4 / 3 / 3）。"
+        tech: "透過 Dim_Dept_k5[Dept_Manager_View_k5] 單向 RLS 鎖定範圍，連帶全域對賬卡亦只反映 112 / 36。已核對 2025 年月均流失率為 16.9%（28 入職、14 離職）；切換至未遮罩視圖即可看見該 3 類原因實數（4 / 3 / 3）。"
       },
       en: {
         plain: "Simulates the Field Operations manager role: only Field Operations (112 active, 36 exits) is visible, and the 3 exit reasons below 5 exits are masked as <5 (Primary Suppressed).",
-        tech: "Single-direction RLS on Dim_Dept_k5 scopes all visuals—including reconciliation—to 112 / 36. Verified 2025 turnover is 16.9% (28 hires, 14 exits); switching to Unmasked reveals the underlying 4 / 3 / 3 counts."
+        tech: "Single-direction RLS on Dim_Dept_k5[Dept_Manager_View_k5] scopes all visuals—including reconciliation—to 112 / 36. Verified 2025 turnover is 16.9% (28 hires, 14 exits); switching to Unmasked reveals the underlying 4 / 3 / 3 counts."
       }
     },
     s4: {
@@ -252,10 +252,10 @@
   const I18N = {
     zh: {
       pageTitle: "離職分析與小樣本保護示範原型 | EnterpriseDemo-TurnoverBI",
-      pageDesc: "以 352 筆合成資料示範中小企離職分析：24 個月人頭變動橋（月均流失率 15.1% / 18.4%）、動態 k=5 部門合併與小樣本遮罩、雙口徑對賬及 RLS 角色測試紀錄。非 AI 確定性計算。",
+      pageDesc: "以 352 筆合成資料示範中小企離職分析：24 個月人頭變動橋（月均流失率 15.1% / 18.4%）、k=5 部門合併與小樣本遮罩、雙口徑對賬及 RLS 角色測試紀錄。非 AI 確定性計算。",
       toggleBtn: "English",
       brandTitle: "離職分析與小樣本保護原型",
-      eyebrow: "中小企離職流動分析・純合成資料參考原型（v0.3・非 AI 確定性規則）",
+      eyebrow: "中小企離職流動分析・純合成資料參考原型（v1.0.0・非 AI 確定性規則）",
       heroTitle: "看清離職數字，同時守住小部門私隱：從月均人數口徑到權限邊界的實務示範",
       heroLead: "中小型機構在整理年度離職報告時，常見兩個難題：一是下半年集中請人令簡單平均算低了流失率；二是財會、人力資源等小部門只有 2–4 人，直接列數字容易變相指向個別同事。本示範頁以 352 筆虛擬員工紀錄（無真實個資、無 AI 模型），讓你免裝軟件即可試玩月度人數變動橋、小樣本合併保護、角色權限篩選，以及「只遮蔽畫面為何不等同真正安全」。",
       chipSynthetic: "純合成資料・352 筆紀錄",
@@ -337,10 +337,10 @@
       det1Desc: "即使不安裝 Power BI Desktop，亦可直接透過以下開放文件檢視欄位定義、保護門檻與控制範圍：",
       linkEmpSchema: "14 欄員工快照輸入結構（JSON Schema Draft 2020-12）",
       linkK5Schema: "k=5 部門合併、主／次級抑制參數與已知限制規格",
-      linkGovJson: "法規與 ISO 標準適用性評估清單（v1.1.0・無 AI・純合成資料）",
-      linkFlowDoc: "資料流與揭露控制 5 步說明（v1.1.0）",
+      linkGovJson: "法規與 ISO 標準適用性評估清單（v1.0.0・無 AI・純合成資料）",
+      linkFlowDoc: "資料流與揭露控制 5 步說明（v1.0.0）",
       linkFlowSample: "未來 Microsoft 365 排程異常通知參考樣板（未接通正式租戶）",
-      linkGovDoc: "中英雙語適用性說明與重評觸發條件（v1.1.0）",
+      linkGovDoc: "中英雙語適用性說明與重評觸發條件（v1.0.0）",
       linkSecDoc: "資料禁上傳聲明、跨頁揭露限制紀錄與私密通報方式",
       det2Title: "2. 法規與國際標準適用性概覽",
       det2Disclaimer: "本專案為使用合成資料之確定性示範原型，並非已認證之管理體系。下表按實際技術內容與資料性質如實標示適用範圍：",
@@ -366,7 +366,7 @@
       sec1: "嚴格內容安全政策（CSP）：設定 default-src 'none' 並封鎖 connect-src、object-src 與 media-src，零 unsafe-inline，亦無任何外部字體、CDN 或追蹤請求。",
       sec2: "零儲存與 DOM 注入防護：不設 Cookie、localStorage 或 sessionStorage；示範資料與多語系字典經 Object.freeze 深層凍結，畫面僅使用 textContent 與安全 DOM API，無 innerHTML 注入面。",
       sec3: "CSV 公式注入防護與靜態代管邊界：匯出 CSV 自動於 = + - @ 等危險開頭字元（含前導空白情況）前加上單引號；GitHub Pages 不支援自訂 HTTP 回應標頭（如 frame-ancestors），如於企業內網自行代管應在反向代理層補齊。",
-      footerLeft: "© 2026 EnterpriseDemo-TurnoverBI • Synthetic Non-AI Reference Prototype (v0.3) • MIT License",
+      footerLeft: "© 2026 EnterpriseDemo-TurnoverBI • Synthetic Non-AI Reference Prototype (v1.0.0) • MIT License",
       footerDisclaimer: "免責聲明：本專案為離職分析與小樣本保護示範原型，頁面內所有紀錄與部門數值均為合成示範資料，不構成法律、合規認證、資安保證或正式上線建議。",
       footerLink: "查看 GitHub 原始碼與說明文件",
       roleLabels: {
@@ -456,7 +456,7 @@
       pageDesc: "Synthetic-data turnover analytics prototype (352 rows): 24-month headcount bridge (15.1% / 18.4% turnover), k=5 department grouping and suppression, dual-scope reconciliation, and RLS testing notes. Deterministic non-AI.",
       toggleBtn: "繁體中文",
       brandTitle: "Turnover Analytics & k=5 Prototype",
-      eyebrow: "SME Turnover Analytics • Synthetic Data Reference Prototype (v0.3 • Deterministic Non-AI)",
+      eyebrow: "SME Turnover Analytics • Synthetic Data Reference Prototype (v1.0.0 • Deterministic Non-AI)",
       heroTitle: "Read Turnover Clearly While Protecting Small Teams: Headcount Denominators to Access Boundaries",
       heroLead: "Small and mid-sized organizations face two recurring hurdles in annual turnover reporting: late-year hiring causes simple midpoint averages to understate turnover, while 2–4 person support teams make individual exits easy to infer. Built with 352 synthetic records (no real personal data, no AI models), this browser sandbox lets you test monthly bridges, k-threshold grouping, role filtering, and why masking visuals alone is not a security boundary.",
       chipSynthetic: "Synthetic Data • 352 Rows",
@@ -538,10 +538,10 @@
       det1Desc: "Inspect field definitions, suppression parameters, and control boundaries directly without opening Power BI Desktop:",
       linkEmpSchema: "14-column employee snapshot schema (JSON Schema Draft 2020-12)",
       linkK5Schema: "k=5 grouping, primary/secondary suppression rules & known limits",
-      linkGovJson: "Regulatory & ISO applicability manifest (v1.1.0, non-AI, synthetic data)",
-      linkFlowDoc: "5-step data flow and disclosure-control overview (v1.1.0)",
+      linkGovJson: "Regulatory & ISO applicability manifest (v1.0.0, non-AI, synthetic data)",
+      linkFlowDoc: "5-step data flow and disclosure-control overview (v1.0.0)",
       linkFlowSample: "Future M365 refresh/alert flow template (not connected to live tenant)",
-      linkGovDoc: "Bilingual applicability statement and reassessment triggers (v1.1.0)",
+      linkGovDoc: "Bilingual applicability statement and reassessment triggers (v1.0.0)",
       linkSecDoc: "No-real-data notice, cross-page observations & private reporting",
       det2Title: "2. Regulatory & Standards Applicability Overview",
       det2Disclaimer: "This repository is a deterministic, synthetic-data prototype—not a certified management system. Applicability below reflects actual technical scope and data posture:",
@@ -567,7 +567,7 @@
       sec1: "Strict Content Security Policy (CSP): Enforces default-src 'none' blocking connect-src, object-src, and media-src, with zero unsafe-inline and zero external fonts, CDNs, or telemetry.",
       sec2: "Zero Storage & Safe DOM Rendering: Uses no cookies, localStorage, or sessionStorage. Datasets and translations are deep-frozen via Object.freeze; rendering uses textContent and safe DOM APIs with zero innerHTML.",
       sec3: "CSV Formula Defense & Hosting Boundary: Exported CSV files prefix leading = + - @ characters (including after leading spaces) with a single quote. Because GitHub Pages does not allow custom HTTP headers (e.g., frame-ancestors), self-hosted intranet deployments should enforce them at the reverse proxy.",
-      footerLeft: "© 2026 EnterpriseDemo-TurnoverBI • Synthetic Non-AI Reference Prototype (v0.3) • MIT License",
+      footerLeft: "© 2026 EnterpriseDemo-TurnoverBI • Synthetic Non-AI Reference Prototype (v1.0.0) • MIT License",
       footerDisclaimer: "Disclaimer: This turnover analytics and small-cell protection prototype uses synthetic data only. It does not constitute legal advice, compliance certification, security assurance, or production deployment guidance.",
       footerLink: "View GitHub Source & Documentation",
       roleLabels: {
