@@ -1,49 +1,66 @@
 {
   "manifestId": "EnterpriseDemo-TurnoverBI-Governance-Applicability",
-  "version": "1.0.0",
-  "prototypeVersion": "v0.3-desktop-poc",
+  "version": "1.1.0",
+  "prototypeVersion": "v0.3-poc",
   "repository": "https://github.com/jackylawck/EnterpriseDemo-TurnoverBI",
-  "artifactFile": "powerbi/People_Analytics_Governed_Demo_v0.3.pbix",
-  "reviewDate": "2026-12-30",
+  "liveDemoUrl": "https://jackylawck.github.io/EnterpriseDemo-TurnoverBI/",
+  "artifactFile": "TurnoverBI_Demo.pbix",
+  "companionArtifacts": [
+    "index.html",
+    "README.md",
+    "SECURITY.md",
+    "docs/GOVERNANCE_AND_APPLICABILITY.md",
+    "flows/turnover-governance-flow.md",
+    "flows/refresh-alert-flow.sample.json",
+    "schemas/employee-master.schema.json",
+    "schemas/k5-suppression-rules.schema.json"
+  ],
+  "reviewDate": "2026-12-31",
   "reviewBasis": {
-    "zh_Hant": "依據 v0.3 Power BI Desktop 原型之實際功能、14 欄輸入結構與純合成資料狀態進行範圍評估；不構成法律意見、正式合規認證或獨立審計結論。",
-    "en": "Scoping assessment based on actual features, the 14-column input schema, and synthetic-data posture of the v0.3 Power BI Desktop prototype. This file is not legal advice, formal compliance certification, or an independent audit opinion."
+    "zh-Hant": "依據儲存庫現有檔案（根目錄 TurnoverBI_Demo.pbix、14 欄輸入結構、純合成資料狀態及靜態互動頁）進行範圍評估；不構成法律意見、正式合規認證或獨立審計結論。",
+    "en": "Scoping assessment based on current repository artifacts (root-level TurnoverBI_Demo.pbix, 14-column input schema, synthetic-data posture, and static interactive page). This file is not legal advice, formal compliance certification, or an independent audit opinion."
   },
   "projectCharacteristics": {
     "isAiSystem": false,
     "usesGenerativeAiOrLlm": false,
     "usesPredictiveMlOrScoring": false,
     "usesAutomatedDecisionMaking": false,
-    "processingLogic": "deterministic-power-query-m-and-dax",
+    "processingLogic": "deterministic-power-query-m-dax-and-client-js",
     "containsRealPersonalData": false,
     "syntheticRecordCount": 352,
     "activeSnapshotCount": 280,
     "separationRecordCount": 72,
+    "rawDepartmentCount": 11,
+    "managerGroupedCount": 9,
     "containsProtectedDemographicFields": false,
-    "deploymentMode": "local-desktop-pbix-prototype",
+    "deploymentMode": "local-pbix-prototype-plus-static-github-pages-sandbox",
     "connectedToLiveM365Tenant": false,
+    "usesCookiesOrBrowserStorage": false,
+    "connectSrcNoneCspInSandbox": true,
+    "githubPagesCustomHttpHeadersSupported": false,
+    "includesDesktopScreenshotsInRepo": false,
     "knownCrossPageDisclosureInSamePbix": true
   },
   "statusLegend": {
     "NOT_APPLICABLE": {
-      "zh_Hant": "現況不適用（無對應技術、資料或司法管轄範圍；無須硬套相關控制文件）",
+      "zh-Hant": "現況不適用（無對應技術、資料或司法管轄範圍；無須套用相關控制文件）",
       "en": "Not applicable under current scope (no relevant technology, data, or jurisdictional trigger)."
     },
     "CONDITIONAL_ON_REAL_DATA": {
-      "zh_Hant": "對純合成示範檔不適用；僅於未來接入真實員工資料及符合管轄條件時適用",
-      "en": "Not triggered by synthetic demo data; applicable only if deployed with real employee data within scope."
+      "zh-Hant": "對純合成示範檔一般不適用；僅於未來接入真實員工資料及符合管轄條件時須評估",
+      "en": "Generally not triggered by synthetic demo data; assess if deployed with real employee data in scope."
     },
     "CONDITIONAL_ON_AI_EXTENSION": {
-      "zh_Hant": "現況無 AI 不適用；僅於未來導入預測模型、Copilot 或自動化決策時須重新評估",
-      "en": "Not applicable without AI; requires reassessment only if predictive ML, Copilot, or automated decisions are added."
+      "zh-Hant": "現況無 AI 不適用；僅於未來導入預測模型、Copilot 或自動化決策時須重新評估",
+      "en": "Not applicable without AI; reassess if predictive ML, Copilot, or automated decisions are added."
     },
     "DESIGN_REFERENCE_ONLY": {
-      "zh_Hant": "僅借鑑其控制原則或方法論作設計參考，不代表已通過認證或完整符合該標準",
-      "en": "Referenced for control concepts or methodology only; does not imply certification or full conformance."
+      "zh-Hant": "僅參考其控制概念作設計方向，不代表已通過認證或完整符合該標準",
+      "en": "Referenced for control concepts only; does not imply certification or full conformance."
     },
     "IMPLEMENTED_BASIC_DEMO": {
-      "zh_Hant": "已於 v0.3 原型實作基礎示範版本，惟仍附帶已文件化之邊界與限制",
-      "en": "Basic demonstration implemented in v0.3 with documented boundaries and limitations."
+      "zh-Hant": "已於示範原型實作基礎版本，並附帶已文件化之邊界與限制",
+      "en": "Basic demonstration implemented in the prototype with documented boundaries and limitations."
     }
   },
   "regulatoryAndStandardsMatrix": [
@@ -54,242 +71,296 @@
       "status": "NOT_APPLICABLE",
       "futureTrigger": "CONDITIONAL_ON_AI_EXTENSION",
       "rationale": {
-        "zh_Hant": "本原型僅使用確定性 Power Query M、DAX 與靜態 RLS，不包含機器學習、生成式 AI 或自動化評估/僱傭決策，一般不構成歐盟《人工智能法案》定義之 AI 系統，亦未處理歐盟市場或歐盟人員資料。",
-        "en": "The prototype relies strictly on deterministic Power Query M, DAX, and static RLS without ML, generative AI, or automated employment decisions. It generally does not fall under the definition of an AI system and does not target EU individuals or markets."
+        "zh-Hant": "本原型僅使用確定性 Power Query M、DAX、靜態 RLS 與前端固定規則，不含機器學習、生成式 AI 或自動化評估／僱傭決策，一般不構成該法規定義之 AI 系統，亦不面向歐盟市場或歐盟人員。",
+        "en": "The prototype uses only deterministic Power Query M, DAX, static RLS, and fixed client-side JS rules without ML, generative AI, or automated employment decisions. It generally does not fall under the definition of an AI system and does not target EU individuals or markets."
       },
       "reassessmentTrigger": {
-        "zh_Hant": "若未來導入離職風險預測模型、自動評分排序或涉及歐盟員工之 AI 決策輔助功能，須由法務重新評估高風險系統分類與相關義務。",
-        "en": "Reassess with legal counsel if predictive attrition scoring, automated ranking, or AI-assisted HR decisions affecting EU persons are introduced."
+        "zh-Hant": "導入離職風險預測模型、自動評分排序，或涉及歐盟人員之 AI 決策輔助功能時。",
+        "en": "If predictive attrition scoring, automated ranking, or AI-assisted HR decisions affecting EU persons are introduced."
       },
-      "requiredArtifactInV03": "none-scoping-statement-only"
+      "evidenceArtifacts": [
+        "docs/GOVERNANCE_AND_APPLICABILITY.md"
+      ]
     },
     {
       "id": "CN_CAC_AI_ALGO",
-      "name": "CAC AI & Algorithm Rules (e.g., Generative AI Interim Measures, Algorithm Recommendation Provisions)",
+      "name": "CAC AI & Algorithm Rules (Generative AI Interim Measures; Algorithm Recommendation Provisions)",
       "category": "AI Regulation (Mainland China)",
       "status": "NOT_APPLICABLE",
       "futureTrigger": "CONDITIONAL_ON_AI_EXTENSION",
       "rationale": {
-        "zh_Hant": "本專案不包含生成式人工智能服務，亦不屬面向公眾提供互聯網信息推薦或演算法定價／派單服務之系統，故不適用網信辦相關生成式 AI 備案與演算法推薦監管規定。",
-        "en": "The project neither delivers generative AI services nor provides public-facing internet algorithm recommendation services; CAC GenAI filing and recommendation-algorithm obligations do not apply."
+        "zh-Hant": "本專案不提供生成式人工智能服務，亦不屬面向公眾提供互聯網信息推薦或演算法定價／派單之系統，一般不適用網信辦相關備案與演算法推薦監管規定。",
+        "en": "The project neither delivers generative AI services nor provides public-facing internet algorithm recommendation services; CAC generative AI filing and recommendation-algorithm rules generally do not apply."
       },
       "reassessmentTrigger": {
-        "zh_Hant": "若未來在中國內地對外或對內整合生成式 AI 問答助理（如連接外部大模型 API），須按實際部署地與服務對象評估適用規則。",
-        "en": "Reassess based on deployment jurisdiction and user audience if generative AI chat/LLM services are later integrated in Mainland China."
+        "zh-Hant": "在中國內地對外或對內整合生成式 AI 問答助理（例如接入外部大模型 API）時，須按部署地與服務對象重評。",
+        "en": "If generative AI chat or LLM services are integrated in Mainland China, reassess based on deployment location and audience."
       },
-      "requiredArtifactInV03": "none-scoping-statement-only"
+      "evidenceArtifacts": [
+        "docs/GOVERNANCE_AND_APPLICABILITY.md"
+      ]
     },
     {
       "id": "ISO_IEC_42001",
-      "name": "ISO/IEC 42001 (Artificial Intelligence Management System, AIMS)",
+      "name": "ISO/IEC 42001:2023 (Artificial Intelligence Management System, AIMS)",
       "category": "ISO Standard (AI)",
       "status": "NOT_APPLICABLE",
       "futureTrigger": "CONDITIONAL_ON_AI_EXTENSION",
       "rationale": {
-        "zh_Hant": "因本原型範圍內並無 AI 系統，強行套用 ISO/IEC 42001 管理體系或編製 AI 影響評估屬過度設計，反而容易引起「誤導性宣稱」疑慮。",
-        "en": "With no AI system in scope, forcing ISO/IEC 42001 controls or AI impact assessments onto a deterministic BI file would be unnecessary and risks misleading reviewers."
+        "zh-Hant": "因原型範圍內並無 AI 系統，強行套用 ISO/IEC 42001 管理體系或編製 AI 影響評估易造成範圍失真或誤導。",
+        "en": "With no AI system in scope, forcing ISO/IEC 42001 controls or AI impact assessments onto a deterministic BI prototype would be inaccurate and misleading."
       },
       "reassessmentTrigger": {
-        "zh_Hant": "僅在組織決定將 AI 模型（例如離職預測、NLP 離職訪談摘要或 Copilot 分析代理）正式納入本分析流程時，才考慮銜接 AIMS 治理範圍。",
-        "en": "Consider aligning with AIMS only if AI models (e.g., attrition prediction, NLP exit-interview summarization, or Copilot agents) are formally brought into scope."
+        "zh-Hant": "組織正式將預測模型、NLP 離職訪談摘要或 Copilot 分析代理納入分析流程時。",
+        "en": "If predictive models, NLP exit-interview summarization, or Copilot agents are formally brought into scope."
       },
-      "requiredArtifactInV03": "none-scoping-statement-only"
-    },
-    {
-      "id": "EU_GDPR",
-      "name": "EU GDPR (Regulation (EU) 2016/679)",
-      "category": "Data Protection / Privacy",
-      "status": "CONDITIONAL_ON_REAL_DATA",
-      "rationale": {
-        "zh_Hant": "目前 v0.3 僅載入 352 筆合成示範資料，不涉及歐盟自然人個人資料，故現況不適用。若未來正式部署並處理受 GDPR 管轄之歐盟員工資料，則須評估合法處理基礎、目的限制、資料最小化、保存期限、當事人權利及潛在 DPIA 要求。",
-        "en": "v0.3 uses synthetic data only and does not process personal data of EU data subjects. If deployed with real employee records within GDPR scope, legal basis, purpose limitation, data minimization, retention, data-subject rights, and DPIA triggers must be assessed."
-      },
-      "reassessmentTrigger": {
-        "zh_Hant": "正式接入歐盟或 EEA 員工資料、或由歐盟設立之實體處理 HR 名冊時。",
-        "en": "Triggered when processing real HR data of EU/EEA staff or operating via an EU establishment."
-      },
-      "requiredArtifactInV03": "none-documented-as-conditional"
-    },
-    {
-      "id": "CN_PIPL_DSL",
-      "name": "Mainland China PIPL / Data Security Law (Cross-Border HR Data)",
-      "category": "Data Protection / Data Security (Mainland China)",
-      "status": "CONDITIONAL_ON_REAL_DATA",
-      "rationale": {
-        "zh_Hant": "現行純合成示範檔不觸及中國內地個人信息或跨境傳輸。若未來將內地分公司之真實員工名冊匯入香港或海外 Microsoft 365 租戶進行離職分析，則可能涉及《個人信息保護法》下之敏感個人信息判斷、告知與合法性基礎及數據出境合規評估，具體須視員工規模與業務結構諮詢法律顧問。",
-        "en": "Synthetic demo records do not trigger Mainland China personal information or cross-border rules. Production ingestion of real Mainland employee records into a Hong Kong or overseas M365 tenant would likely require PIPL assessment (lawful basis, transparency, sensitive data handling, and cross-border transfer mechanisms) reviewed by legal counsel."
-      },
-      "reassessmentTrigger": {
-        "zh_Hant": "正式匯入中國內地員工真實個人信息或涉及跨法域集中分析時。",
-        "en": "Triggered when ingesting real Mainland China employee personal information or transferring records across borders."
-      },
-      "requiredArtifactInV03": "none-documented-as-conditional"
-    },
-    {
-      "id": "HK_PDPO_CAP486",
-      "name": "Hong Kong PDPO (Cap. 486) & Code of Practice on Human Resource Management",
-      "category": "Data Protection / Privacy (Hong Kong)",
-      "status": "CONDITIONAL_ON_REAL_DATA",
-      "rationale": {
-        "zh_Hant": "現況 v0.3 為公開示範用之純合成資料，不含可識別在世個人之資料，故不直接觸發香港《個人資料（私隱）條例》。惟本原型之設計構想參考了僱員資料最小化、限制用途與存取管控原則；若機構未來於香港以真實員工名冊實施，應對照六項保障資料原則（特別是用於統計／分析目的之相符性與保安措施）、《人力資源管理實務守則》及屆時生效之跨境轉移指引，由相關法律或私隱專員覆核。",
-        "en": "As a public prototype containing only synthetic records with no identifiable living individuals, v0.3 does not directly trigger Hong Kong's PDPO (Cap. 486). If implemented with real Hong Kong employee records, organizations should assess alignment with the six Data Protection Principles (especially purpose limitation and data security), the Code of Practice on Human Resource Management, and applicable cross-border transfer guidance with legal/privacy review."
-      },
-      "reassessmentTrigger": {
-        "zh_Hant": "於真實企業環境接入含 Employee_ID 或其他可間接識別個人之 HRIS 名冊時。",
-        "en": "Triggered when connecting real HRIS records containing Employee_ID or other potentially re-identifiable attributes."
-      },
-      "requiredArtifactInV03": "docs/GOVERNANCE_AND_APPLICABILITY.md + SECURITY.md"
-    },
-    {
-      "id": "ISO_IEC_27001",
-      "name": "ISO/IEC 27001 (Information Security Management System, ISMS)",
-      "category": "ISO Standard (InfoSec)",
-      "status": "DESIGN_REFERENCE_ONLY",
-      "rationale": {
-        "zh_Hant": "本開源示範檔並無進行 ISMS 認證或聲稱符合全套 ISO/IEC 27001 要求。在設計與未來 M365 部署說明中，僅參考常見資安控制方向（如最小權限、職責分離、限制原始資料匯出及變更／異常紀錄）。",
-        "en": "This open-source prototype is not certified to ISO/IEC 27001 and makes no conformance claim. Common security control themes—least privilege, segregation of duties, export restriction, and audit logging—are used strictly as conceptual design references for future M365 deployment."
-      },
-      "reassessmentTrigger": {
-        "zh_Hant": "若納入企業已通過認證之 ISMS 範圍，須依該組織風險評鑑與適用性聲明（SoA）正式評估。",
-        "en": "Assess formally under the enterprise's risk assessment and Statement of Applicability (SoA) if deployed inside a certified ISMS scope."
-      },
-      "requiredArtifactInV03": "SECURITY.md (prototype boundary note only)"
-    },
-    {
-      "id": "ISO_IEC_27701",
-      "name": "ISO/IEC 27701 (Privacy Information Management System, PIMS)",
-      "category": "ISO Standard (Privacy)",
-      "status": "DESIGN_REFERENCE_ONLY",
-      "rationale": {
-        "zh_Hant": "現況無真實個人資料，不構成 PIMS 導入或認證聲明；僅於正式上線處理員工資料時，供私隱風險管控、最小化展示與存取審批設計參考。",
-        "en": "With no real personal data in scope, no PIMS conformance or certification is claimed. Useful only as a reference framework for privacy risk management, minimized display, and access approvals during real production rollout."
-      },
-      "reassessmentTrigger": {
-        "zh_Hant": "企業正式導入真實員工數據且將 HR 分析納管至 PIMS 範圍時。",
-        "en": "Triggered only if real HR data analytics is brought into an organization's formal PIMS scope."
-      },
-      "requiredArtifactInV03": "docs/GOVERNANCE_AND_APPLICABILITY.md"
-    },
-    {
-      "id": "SDC_K5_PRACTICE",
-      "name": "Statistical Disclosure Control (SDC) — Small-Cell Grouping & Suppression (k=5)",
-      "category": "Domain Practice (People Analytics)",
-      "status": "IMPLEMENTED_BASIC_DEMO",
-      "rationale": {
-        "zh_Hant": "此為本原型最核心且實際落地之技術控制：將現職 <5 部門合併（11 部門 → 9 組），並於主管視角套用 1–4 主抑制與單格情況下之基礎次級保護、隱藏總計列及鎖定審計卡互動。但須誠實揭露限制：並列最小值僅遮 1 格、外部總數可能引致區間收窄，且單一 .pbix 檔內仍觀察到跨頁揭露情況。",
-        "en": "Core control implemented in v0.3: grouping departments with <5 active staff (11 to 9 groups), primary suppression for counts 1–4, basic secondary suppression when exactly one primary cell exists, hidden totals, and locked audit-card interactions. Documented limits include tie-breaking on one cell only, potential interval disclosure if totals are known externally, and observed cross-page disclosure within the same .pbix file."
-      },
-      "requiredArtifactInV03": "schemas/k5-suppression-rules.schema.json + README.md"
+      "evidenceArtifacts": [
+        "docs/GOVERNANCE_AND_APPLICABILITY.md"
+      ]
     },
     {
       "id": "NON_DISCRIMINATION_EMPLOYMENT",
       "name": "Anti-Discrimination & Employment Equality Laws (e.g., HK Cap. 480/487/527/602, EU/UK equivalents)",
       "category": "Employment / Fairness",
       "status": "NOT_APPLICABLE",
+      "futureTrigger": null,
       "rationale": {
-        "zh_Hant": "檢視 schemas/employee-master.schema.json 後，本示範檔並無性別、年齡、種族、殘疾、家庭崗位或宗教等受保護特徵欄位，亦無自動化績效或晉升決策輸出。",
-        "en": "Based on schemas/employee-master.schema.json, the dataset contains no protected demographic attributes (e.g., sex, age, race, disability, family status, religion) and produces no automated employment decisions."
+        "zh-Hant": "依 schemas/employee-master.schema.json 定義，輸入結構不包含性別、年齡、種族、殘疾、家庭崗位或宗教等受保護人口統計特徵欄位，亦無自動化績效或晉升決策輸出。",
+        "en": "Per schemas/employee-master.schema.json, the input excludes protected demographic attributes (e.g., sex, age, race, disability, family status, religion) and produces no automated employment decisions."
       },
       "reassessmentTrigger": {
-        "zh_Hant": "若未來於報表擴充人口統計切片分析（例如按性別或年齡比較流失率），須同時覆核反歧視規定、合法目的與小樣本保護門檻。",
-        "en": "Reassess alongside legal/HR review and stricter suppression thresholds if demographic breakdowns are later added."
+        "zh-Hant": "未來若新增人口統計維度切片（如性別或年齡層流失比較），須同步檢視反歧視規定、合法目的與小樣本保護門檻。",
+        "en": "If demographic breakdowns (e.g., turnover by sex or age) are added, reassess legal purpose, anti-discrimination risks, and suppression thresholds."
       },
-      "requiredArtifactInV03": "none-documented-in-schema"
+      "evidenceArtifacts": [
+        "schemas/employee-master.schema.json"
+      ]
+    },
+    {
+      "id": "EU_GDPR",
+      "name": "EU GDPR (Regulation (EU) 2016/679)",
+      "category": "Data Protection / Privacy",
+      "status": "CONDITIONAL_ON_REAL_DATA",
+      "futureTrigger": null,
+      "rationale": {
+        "zh-Hant": "現行儲存庫僅載入 352 筆合成示範資料，不涉及歐盟自然人個人資料，一般不適用。未來若處理受 GDPR 管轄之歐盟員工資料，須評估合法基礎、目的限制、資料最小化、保存期限、當事人權利及潛在 DPIA 要求。",
+        "en": "The repository contains 352 synthetic records only and processes no EU personal data. If deployed with live employee records within GDPR scope, legal basis, purpose limitation, minimization, retention, data-subject rights, and DPIA triggers should be assessed."
+      },
+      "reassessmentTrigger": {
+        "zh-Hant": "接入歐盟／EEA 真實員工資料，或由歐盟設立實體處理 HR 名冊時。",
+        "en": "When processing real HR data of EU/EEA staff or operating through an EU establishment."
+      },
+      "evidenceArtifacts": [
+        "docs/GOVERNANCE_AND_APPLICABILITY.md",
+        "SECURITY.md"
+      ]
+    },
+    {
+      "id": "CN_PIPL_DSL",
+      "name": "Mainland China PIPL / Data Security Law (Cross-Border HR Data)",
+      "category": "Data Protection / Data Security (Mainland China)",
+      "status": "CONDITIONAL_ON_REAL_DATA",
+      "futureTrigger": null,
+      "rationale": {
+        "zh-Hant": "現行純合成示範檔不觸及中國內地個人信息或跨境傳輸。若未來將內地分公司真實員工名冊匯入香港或海外 Microsoft 365 租戶，通常須依員工規模與業務結構諮詢法律顧問，評估告知、合法基礎、敏感個人信息及數據出境機制。",
+        "en": "Synthetic demo records do not trigger Mainland China personal information or cross-border rules. Production ingestion of real Mainland employee rosters into a Hong Kong or overseas M365 tenant would typically require legal review under PIPL/DSL (lawful basis, notice, sensitive data, and cross-border transfer mechanisms)."
+      },
+      "reassessmentTrigger": {
+        "zh-Hant": "匯入中國內地真實員工個人信息或涉及跨法域集中分析時。",
+        "en": "When ingesting real Mainland China employee personal information or transferring records across jurisdictions."
+      },
+      "evidenceArtifacts": [
+        "docs/GOVERNANCE_AND_APPLICABILITY.md",
+        "SECURITY.md"
+      ]
+    },
+    {
+      "id": "HK_PDPO_CAP486",
+      "name": "Hong Kong PDPO (Cap. 486) & Code of Practice on Human Resource Management",
+      "category": "Data Protection / Privacy (Hong Kong)",
+      "status": "CONDITIONAL_ON_REAL_DATA",
+      "futureTrigger": null,
+      "rationale": {
+        "zh-Hant": "公開示範檔僅含合成資料且無可識別在世個人，一般不直接觸發香港《個人資料（私隱）條例》。設計概念僅參考資料最小化與存取管控方向；若機構日後以真實員工名冊落地，應對照六項保障資料原則（DPP1–DPP6）、《人力資源管理實務守則》及屆時適用之跨境指引由相關專業人員覆核。",
+        "en": "As a public prototype with synthetic records and no identifiable living individuals, the repo generally does not directly trigger Hong Kong's PDPO (Cap. 486). If deployed with real Hong Kong employee records, organizations should assess alignment with DPP1–DPP6, the Code of Practice on Human Resource Management, and applicable cross-border transfer guidance."
+      },
+      "reassessmentTrigger": {
+        "zh-Hant": "接入真實 HRIS 名冊（含 Employee_ID 或其他可間接識別個人之欄位）時。",
+        "en": "When connecting real HRIS records containing Employee_ID or other potentially re-identifiable attributes."
+      },
+      "evidenceArtifacts": [
+        "docs/GOVERNANCE_AND_APPLICABILITY.md",
+        "SECURITY.md"
+      ]
+    },
+    {
+      "id": "ISO_IEC_27001",
+      "name": "ISO/IEC 27001:2022 (Information Security Management System, ISMS)",
+      "category": "ISO Standard (InfoSec)",
+      "status": "DESIGN_REFERENCE_ONLY",
+      "futureTrigger": null,
+      "rationale": {
+        "zh-Hant": "本開源示範專案並無 ISMS 認證或聲稱符合全套 ISO/IEC 27001。設計與部署建議僅參考最小權限、職責分離、限制原始資料匯出、嚴格 CSP 及異常紀錄等常見資安主題。",
+        "en": "This open-source prototype is not certified to ISO/IEC 27001:2022 and makes no conformance claim. Themes such as least privilege, segregation of duties, export restriction, strict CSP, and audit logging are used solely as design references."
+      },
+      "reassessmentTrigger": {
+        "zh-Hant": "納入企業已認證之 ISMS 範圍時，須依組織風險評鑑與適用性聲明（SoA）正式評估。",
+        "en": "Assess formally under the organization's risk assessment and Statement of Applicability (SoA) if deployed inside a certified ISMS scope."
+      },
+      "evidenceArtifacts": [
+        "SECURITY.md",
+        "flows/refresh-alert-flow.sample.json"
+      ]
+    },
+    {
+      "id": "ISO_IEC_27701",
+      "name": "ISO/IEC 27701:2025 (Privacy Information Management System, PIMS)",
+      "category": "ISO Standard (Privacy)",
+      "status": "DESIGN_REFERENCE_ONLY",
+      "futureTrigger": null,
+      "rationale": {
+        "zh-Hant": "現況無真實個人資料，不構成 PIMS 導入或認證聲明；僅供未來處理真實員工資料時作為私隱風險管控、最小化展示與存取審批參考。",
+        "en": "With no real personal data in scope, no PIMS conformance or certification is claimed. Referenced only as conceptual guidance for privacy risk management, minimized display, and access approvals during production use."
+      },
+      "reassessmentTrigger": {
+        "zh-Hant": "企業導入真實員工數據並將 HR 分析納管至正式 PIMS 範圍時。",
+        "en": "When live HR analytics is brought into an organization's formal PIMS scope."
+      },
+      "evidenceArtifacts": [
+        "docs/GOVERNANCE_AND_APPLICABILITY.md"
+      ]
+    },
+    {
+      "id": "SDC_K5_PRACTICE",
+      "name": "Statistical Disclosure Control (SDC) — Small-Cell Grouping & Suppression (k=5)",
+      "category": "Domain Practice (People Analytics)",
+      "status": "IMPLEMENTED_BASIC_DEMO",
+      "futureTrigger": null,
+      "rationale": {
+        "zh-Hant": "此為原型核心示範控制：合併現職 <5 部門（11 部門整合為 9 組），主管視角套用 1–4 主抑制、單一主抑制格條件下之基礎次級保護、隱藏總計及鎖定對賬卡互動。已知限制包括並列最小值僅遮蔽 1 格、外部總數可能導致區間收窄，以及同一 .pbix 檔內已觀察到跨頁資訊揭露。",
+        "en": "Core implemented control: grouping departments with <5 active staff (11 to 9 groups), primary suppression for counts 1–4, basic secondary suppression when exactly one primary cell exists, hidden totals, and locked audit-card interactions. Known limits include masking one cell on ties, potential interval disclosure with external totals, and observed cross-page disclosure within the same .pbix file."
+      },
+      "reassessmentTrigger": {
+        "zh-Hant": "接入真實員工資料、增加高敏感維度或對外部門主管發佈時，須重新校驗門檻值、抑制演算法並分拆報表與 App。",
+        "en": "When switching to real data, adding sensitive dimensions, or publishing to managers, recalibrate k thresholds, suppression rules, and split reports into separate Apps."
+      },
+      "evidenceArtifacts": [
+        "schemas/k5-suppression-rules.schema.json",
+        "flows/turnover-governance-flow.md",
+        "README.md"
+      ]
     }
   ],
-  "recommendedBilingualDocuments": [
+  "repositoryDocumentsStatus": [
     {
       "path": "README.md",
-      "languages": ["zh-Hant", "en"],
+      "languages": [
+        "zh-Hant",
+        "en"
+      ],
       "priority": "required",
-      "status": "drafted",
+      "status": "present",
       "purpose": {
-        "zh_Hant": "對外說明專案背景、數據口徑（15.1% / 18.4%）、運作流程、RLS 測試結果、跨頁揭露觀察及已知限制。",
-        "en": "Primary overview covering business context, metric definitions (15.1% / 18.4%), workflow, RLS results, cross-page observations, and known limits."
-      },
-      "protectionValue": {
-        "zh_Hant": "降低讀者將示範原型誤解為「已獲認證或可直接上線產品」的風險。",
-        "en": "Reduces the risk of reviewers misinterpreting a prototype as a certified or production-ready security solution."
+        "zh-Hant": "說明專案背景、數據口徑（2025: 15.1% / 2026: 18.4%）、運作流程、RLS 測試結果、跨頁揭露觀察及已知限制。",
+        "en": "Primary overview covering business context, metric definitions (2025: 15.1% / 2026: 18.4%), workflow, RLS results, cross-page observations, and known limits."
+      }
+    },
+    {
+      "path": "index.html",
+      "languages": [
+        "zh-Hant",
+        "en"
+      ],
+      "priority": "required",
+      "status": "present",
+      "purpose": {
+        "zh-Hant": "GitHub Pages 靜態互動沙盒，免裝 Power BI 即可測試角色、門檻 k、跨頁揭露及流失率口徑試算。",
+        "en": "Static GitHub Pages interactive sandbox allowing browser-local exploration of roles, k thresholds, cross-page disclosure, and turnover denominators."
       }
     },
     {
       "path": "docs/GOVERNANCE_AND_APPLICABILITY.md",
-      "languages": ["zh-Hant", "en"],
+      "languages": [
+        "zh-Hant",
+        "en"
+      ],
       "priority": "recommended",
-      "status": "to-add",
+      "status": "present",
       "purpose": {
-        "zh_Hant": "用精簡表格說明本 JSON 內各項法規與 ISO 標準為何「適用 / 有條件適用 / 不適用 / 僅作設計參考」，並記錄未來新增真實資料或 AI 功能時的重評觸發條件。",
-        "en": "Concise narrative companion to this JSON explaining why each law/standard is applicable, conditional, not applicable, or design-reference only, plus reassessment triggers."
-      },
-      "protectionValue": {
-        "zh_Hant": "展現專業範圍判斷力，避免過度宣稱合規；日後若被問及為何無 AI 評估文件，可直接援引本檔。",
-        "en": "Demonstrates disciplined scoping without over-claiming compliance and documents why non-applicable AI paperwork was intentionally omitted."
+        "zh-Hant": "本 JSON 之雙語說明文件，交代各項法規與標準之適用判定、刻意排除清單與重評觸發條件。",
+        "en": "Bilingual companion summarizing applicability statuses, excluded artifacts, and reassessment triggers."
       }
     },
     {
       "path": "SECURITY.md",
-      "languages": ["zh-Hant", "en"],
+      "languages": [
+        "zh-Hant",
+        "en"
+      ],
       "priority": "recommended",
-      "status": "to-add",
+      "status": "present",
       "purpose": {
-        "zh_Hant": "明確列出 GitHub Security policy：禁止透過 Issue/PR 上傳真實員工資料、重申視覺抑制 ≠ 生產安全邊界、記錄跨頁揭露為已知示範限制（非意外漏洞）及私密通報渠道。",
-        "en": "GitHub Security policy prohibiting submission of real employee data, distinguishing visual suppression from production security boundaries, noting cross-page disclosure as a known demo limitation, and providing a private reporting route."
-      },
-      "protectionValue": {
-        "zh_Hant": "保護公開 Repo 作者免於收到含真實個人資料之投稿，並釐清「第三方自行將原型用於生產環境」之責任邊界。",
-        "en": "Protects the maintainer from unsolicited uploads of real personal data and clarifies liability boundaries for third-party reuse."
+        "zh-Hant": "列出禁上傳真實資料原則、已知示範限制（含跨頁揭露）與私密安全通報方式。",
+        "en": "States the no-real-data policy, documented demo limitations (including cross-page disclosure), and private reporting instructions."
       }
     },
     {
       "path": "docs/DATA_AND_METRIC_ASSUMPTIONS.md",
-      "languages": ["zh-Hant", "en"],
-      "priority": "optional-can-merge-into-readme-or-governance",
-      "status": "optional",
+      "languages": [
+        "zh-Hant",
+        "en"
+      ],
+      "priority": "optional",
+      "status": "not-included",
       "purpose": {
-        "zh_Hant": "若日後指標再增加，再從 README 拆出獨立記錄：2025-01-01 期初人數前提、無 2019–2024 歷史離職紀錄、DQ 卡不跟隨 Dim_Month、跨年 3M Rolling 與 k=5 並列最小值限制。",
-        "en": "Optional split-out if metrics grow: documents opening HC assumptions, missing 2019–2024 exits, DQ independence from Dim_Month, cross-year 3M rolling average, and k=5 tie-breaking limits."
-      },
-      "protectionValue": {
-        "zh_Hant": "避免數字口徑被誤用或錯誤解讀為全歷史人頭趨勢。",
-        "en": "Prevents metric misinterpretation or misuse as full historical headcount reconstruction."
+        "zh-Hant": "目前指標與期初假設已收錄於 README.md；日後若指標擴增，才考慮獨立拆分。",
+        "en": "Currently covered inside README.md; split out only if metric complexity grows."
       }
     }
   ],
-  "intentionallyExcludedToAvoidOverEngineering": [
+  "intentionallyExcludedArtifacts": [
     {
       "item": "AI Impact Assessment (AIA) / Model Card / Algorithm Filing Pack",
       "reason": {
-        "zh_Hant": "本原型無任何 AI、ML 或 LLM 元件；硬寫反而失真。",
-        "en": "No AI, ML, or LLM components exist in this prototype; adding these would be inaccurate."
+        "zh-Hant": "原型不含 AI、ML 或 LLM 元件；編製此類文件反而失真。",
+        "en": "No AI, ML, or LLM components exist in this prototype; adding these would misrepresent scope."
       }
     },
     {
       "item": "Full Data Protection Impact Assessment (DPIA) & Record of Processing Activities (RoPA)",
       "reason": {
-        "zh_Hant": "公開示範檔僅含合成資料；真正 DPIA/RoPA 應由實際部署企業在處理真實員工名冊時依具體系統架構完成。",
-        "en": "Public repo holds synthetic data only; real DPIAs/RoPAs belong to the deploying entity processing live HR records."
+        "zh-Hant": "公開示範檔僅含合成資料；DPIA 與 RoPA 應由實際部署企業處理真實名冊時依系統架構完成。",
+        "en": "Public repo holds synthetic data only; DPIAs/RoPAs belong to the deploying organization processing live HR records."
       }
     },
     {
       "item": "ISO/IEC 27001 Statement of Applicability (SoA) / Compliance Certificates",
       "reason": {
-        "zh_Hant": "開源參考原型無對應認證主體與外部稽核；不應模擬看似官方認證的聲明。",
+        "zh-Hant": "開源原型無對應認證主體與外部稽核，不應製作近似官方認證之聲明。",
         "en": "An open-source prototype lacks a certification scope or external audit; mock certification claims should be avoided."
       }
     },
     {
       "item": "Data Processing Agreement (DPA) / Standard Contractual Clauses (SCC)",
       "reason": {
-        "zh_Hant": "無委外處理商與真實資料跨境移轉行為；僅於正式選商與跨區傳輸時適用。",
-        "en": "No third-party processor or live cross-border data transfer exists in the local demo."
+        "zh-Hant": "不涉及委外處理商或真實資料跨境移轉；僅於正式採購與跨區傳輸時評估。",
+        "en": "No third-party processor or live cross-border data transfer exists in the demo."
+      }
+    },
+    {
+      "item": "Static Desktop Screenshots (docs/screenshots/)",
+      "reason": {
+        "zh-Hant": "為保持公開儲存庫簡潔低調，已由根目錄 TurnoverBI_Demo.pbix 與線上互動沙盒取代靜態桌面截圖。",
+        "en": "Omitted to keep the public repository lean and low-profile; readers can inspect TurnoverBI_Demo.pbix or the static sandbox directly."
       }
     }
   ],
   "authorProtectionClauses": {
-    "zh_Hant": "本儲存庫（EnterpriseDemo-TurnoverBI）提供之報表原型、結構規格與流程樣板均基於合成資料建構，僅供學習、架構討論與概念驗證之用，不構成法律意見、私隱審計結論、資安認證或正式上線建議。本原型未包含 AI 或自動化個人決策元件；使用者如欲於真實環境處理員工資料或擴充 AI 功能，應由所屬機構之法務、私隱、資訊安全與人力資源部門自行完成風險評估、權限隔離與適用法規審查。如發現儲存庫內容或範例檔案存在安全疑慮，請勿於公開 Issue 上傳真實個人資料。",
-    "en": "The prototype, schemas, and flow templates in EnterpriseDemo-TurnoverBI are built solely with synthetic data for educational, architectural discussion, and proof-of-concept purposes. They do not constitute legal advice, privacy audit conclusions, security certifications, or production deployment recommendations. No AI or automated individual decision-making components are included in this prototype. Any organization adapting these materials to process live employee data or add AI capabilities remains responsible for conducting its own legal, privacy, information security, and HR risk assessments and implementing appropriate access isolation. Please do not submit real personal data in public issues or pull requests."
+    "zh-Hant": "本儲存庫（EnterpriseDemo-TurnoverBI）提供之報表原型、互動網頁、結構規格與流程樣板均基於合成資料建構，僅供學習、架構討論與概念驗證之用，不構成法律意見、私隱審計結論、資安認證或正式上線建議。原型未包含 AI 或自動化個人決策元件；使用者如於真實環境處理員工資料或擴充 AI 功能，應由所屬機構之法務、私隱、資訊安全與人力資源部門自行完成風險評估、權限隔離與適用法規審查。請勿於公開 Issue 或 PR 上傳真實個人資料。",
+    "en": "The prototype, static sandbox, schemas, and flow templates in EnterpriseDemo-TurnoverBI are built solely with synthetic data for educational, architectural discussion, and proof-of-concept purposes. They do not constitute legal advice, privacy audit conclusions, security certifications, or production deployment recommendations. No AI or automated individual decision-making components are included. Any organization adapting these materials to process live employee data or add AI capabilities remains responsible for conducting its own legal, privacy, information security, and HR risk assessments and implementing appropriate access isolation. Please do not submit real personal data in public issues or pull requests."
   },
   "maintenanceRule": {
+    "reviewCadence": "event-driven",
     "reassessWhen": [
       "Real employee records replace synthetic data",
       "Predictive ML models, automated scoring, or generative AI / Copilot features are integrated",
@@ -297,6 +368,6 @@
       "Protected demographic fields are added to the data schema",
       "Reports are published to a shared Microsoft 365 workspace or Power BI App"
     ],
-    "ownerRole": "Repository Maintainer / Adapting Organization (for production use)"
+    "ownerRole": "Repository Maintainer (for public demo) / Adapting Organization (for production use)"
   }
 }
