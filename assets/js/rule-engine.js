@@ -1,43 +1,92 @@
 (() => {
   "use strict";
 
+  const FORMULA_PREFIX_CHARS = new Set(["=", "+", "-", "@", "\t", "\r", "\n"]);
+  const FORMULA_LEADING_CHARS = new Set(["=", "+", "-", "@"]);
+  const DEFAULT_K = 5;
+
+  function deepFreeze(obj) {
+    if (obj !== null && typeof obj === "object" && !Object.isFrozen(obj)) {
+      Object.freeze(obj);
+      for (const key of Object.keys(obj)) {
+        deepFreeze(obj[key]);
+      }
+    }
+    return obj;
+  }
+
+  function parseStrictNumber(val) {
+    if (val === null || val === undefined || typeof val === "boolean") {
+      return NaN;
+    }
+    if (typeof val === "number") {
+      return Number.isFinite(val) ? val : NaN;
+    }
+    if (typeof val === "string") {
+      const trimmed = val.trim();
+      if (trimmed.length === 0) return NaN;
+      const num = Number(trimmed);
+      return Number.isFinite(num) ? num : NaN;
+    }
+    return NaN;
+  }
+
+  function normalizeThreshold(k) {
+    const num = parseStrictNumber(k);
+    return Number.isFinite(num) && num > 0 ? num : DEFAULT_K;
+  }
+
+  function formatFixed(val, decimals) {
+    const num = parseStrictNumber(val);
+    if (!Number.isFinite(num)) return "--";
+    const fixed = num.toFixed(decimals);
+    return /^-[0.]+$/.test(fixed) ? fixed.slice(1) : fixed;
+  }
+
   function sanitizeCsvCell(val) {
     const str = val === null || val === undefined ? "" : String(val);
-    const trimmedStart = str.replace(/^[ \t]+/, "");
-    const firstChar = str.charAt(0);
-    const trimmedFirst = trimmedStart.charAt(0);
+    const trimmedStart = str.replace(/^[\s\uFEFF]+/, "");
     const isFormulaRisk =
-      (str.length > 0 && ["=", "+", "-", "@", "\t", "\r"].includes(firstChar)) ||
-      (trimmedStart.length > 0 && ["=", "+", "-", "@"].includes(trimmedFirst));
+      (str.length > 0 && FORMULA_PREFIX_CHARS.has(str.charAt(0))) ||
+      (trimmedStart.length > 0 && FORMULA_LEADING_CHARS.has(trimmedStart.charAt(0)));
     const safe = isFormulaRisk ? `'${str}` : str;
     return `"${safe.replace(/"/g, '""')}"`;
   }
 
   function formatPct(ratio) {
-    if (ratio === null || ratio === undefined || !Number.isFinite(Number(ratio))) {
-      return "--";
-    }
-    return `${(Number(ratio) * 100).toFixed(1)}%`;
+    const num = parseStrictNumber(ratio);
+    if (!Number.isFinite(num)) return "--";
+    return `${formatFixed(num * 100, 1)}%`;
   }
 
   function formatOneDec(val) {
-    if (val === null || val === undefined || !Number.isFinite(Number(val))) {
-      return "--";
-    }
-    return Number(val).toFixed(1);
+    return formatFixed(val, 1);
   }
 
   function formatMaskedCount(val, k) {
-    const num = Number(val) || 0;
+    const num = parseStrictNumber(val);
+    if (!Number.isFinite(num)) return "--";
+    const threshold = normalizeThreshold(k);
     if (num === 0) return "0";
-    if (num > 0 && num < k) return `<${k}`;
+    if (num > 0 && num < threshold) return `<${threshold}`;
     return String(num);
   }
 
   function applySecondarySuppression(rows, valueField, k) {
-    const primaryCount = rows.filter((r) => r[valueField] > 0 && r[valueField] < k).length;
-    const nonSup = rows.filter((r) => r[valueField] >= k);
-    const minVal = nonSup.length > 0 ? Math.min(...nonSup.map((r) => r[valueField])) : null;
+    const safeRows = Array.isArray(rows) ? rows : [];
+    const threshold = normalizeThreshold(k);
+    const primaryCount = safeRows.filter(
+      (r) => r[valueField] > 0 && r[valueField] < threshold
+    ).length;
+    const nonSup = safeRows.filter((r) => r[valueField] >= threshold);
+
+    let minVal = null;
+    for (const r of nonSup) {
+      if (minVal === null || r[valueField] < minVal) {
+        minVal = r[valueField];
+      }
+    }
+
     const minCandidates =
       minVal !== null
         ? nonSup
@@ -52,11 +101,11 @@
       secondaryCount: secondaryKey ? 1 : 0,
       tieWarning: primaryCount === 1 && minCandidates.length > 1,
       noSecondaryCandidate: primaryCount === 1 && nonSup.length === 0,
-      rows: rows.map((r) => {
+      rows: safeRows.map((r) => {
         const v = r[valueField];
         let state = "visible";
         if (v === 0) state = "zero";
-        else if (v < k) state = "primary";
+        else if (v < threshold) state = "primary";
         else if (r.key === secondaryKey) state = "secondary";
         return { ...r, state };
       })
@@ -64,17 +113,19 @@
   }
 
   function getRoleDepartments(allDepts, role) {
+    const safeDepts = Array.isArray(allDepts) ? allDepts : [];
     if (role === "Role_FieldOps_Manager") {
-      return allDepts.filter((d) => d.dept === "Field Operations");
+      return safeDepts.filter((d) => d.dept === "Field Operations");
     }
     if (role === "Role_CorpGov_Protected") {
-      return allDepts.filter((d) => d.bu === "Corporate & Governance" && d.active < 5);
+      return safeDepts.filter((d) => d.bu === "Corporate & Governance" && d.active < DEFAULT_K);
     }
-    return allDepts.slice();
+    return safeDepts.slice();
   }
 
   function evaluateDepartments(data, role, viewMode, k) {
-    const scoped = getRoleDepartments(data.departments, role);
+    const threshold = normalizeThreshold(k);
+    const scoped = getRoleDepartments(data ? data.departments : [], role);
     const activeTotal = scoped.reduce((sum, d) => sum + d.active, 0);
     const leaversTotal = scoped.reduce((sum, d) => sum + d.leavers, 0);
 
@@ -112,13 +163,14 @@
 
     const groupMap = new Map();
     for (const d of scoped) {
-      const isSmall = d.active < k;
+      const isSmall = d.active < threshold;
       const key = isSmall ? `${d.bu} - Other / Aggregated` : d.dept;
       if (!groupMap.has(key)) {
         groupMap.set(key, {
           key,
           bu: d.bu,
-          dept: d.dept,
+          // Avoid retaining an individual raw department name inside an aggregated row
+          dept: isSmall ? key : d.dept,
           isAggregated: isSmall,
           rawDeptCount: 0,
           active: 0,
@@ -131,15 +183,17 @@
       entry.leavers += d.leavers;
     }
 
-    const groupedRows = Array.from(groupMap.values()).sort((a, b) => a.key.localeCompare(b.key));
-    const sup = applySecondarySuppression(groupedRows, "leavers", k);
+    const groupedRows = Array.from(groupMap.values()).sort((a, b) =>
+      a.key.localeCompare(b.key)
+    );
+    const sup = applySecondarySuppression(groupedRows, "leavers", threshold);
 
     let activePrimaryCount = 0;
     const rows = sup.rows.map((r) => {
       let activeState = "visible";
       if (r.active === 0) {
         activeState = "zero";
-      } else if (r.active < k) {
+      } else if (r.active < threshold) {
         activeState = "primary";
         activePrimaryCount += 1;
       }
@@ -166,16 +220,20 @@
   }
 
   function evaluateReasons(data, role, viewMode, k) {
-    const countsMap =
-      Object.prototype.hasOwnProperty.call(data.reasonCounts, role)
-        ? data.reasonCounts[role]
-        : data.reasonCounts.Role_Executive_Unmasked;
+    const threshold = normalizeThreshold(k);
+    const reasonCounts = (data && data.reasonCounts) || {};
+    const countsMap = Object.prototype.hasOwnProperty.call(reasonCounts, role)
+      ? reasonCounts[role]
+      : reasonCounts.Role_Executive_Unmasked || {};
+    const exitReasons = Array.isArray(data && data.exitReasons) ? data.exitReasons : [];
 
-    const nonZeroRows = data.exitReasons
+    const nonZeroRows = exitReasons
       .map((reason) => ({
         key: reason,
         reason,
-        count: Number(countsMap[reason]) || 0
+        count: Object.prototype.hasOwnProperty.call(countsMap, reason)
+          ? Number(countsMap[reason]) || 0
+          : 0
       }))
       .filter((r) => r.count > 0)
       .sort((a, b) => a.key.localeCompare(b.key));
@@ -204,7 +262,7 @@
       };
     }
 
-    const sup = applySecondarySuppression(nonZeroRows, "count", k);
+    const sup = applySecondarySuppression(nonZeroRows, "count", threshold);
     const rows = sup.rows.map((r) => ({
       ...r,
       shareRatio: null,
@@ -223,14 +281,15 @@
   }
 
   function buildEnrichedBridge(rawRows) {
-    return rawRows.map((row, idx) => {
+    const safeRows = Array.isArray(rawRows) ? rawRows : [];
+    return safeRows.map((row, idx) => {
       const close = row.open + row.hires - row.leavers;
       const net = row.hires - row.leavers;
       const avgHc = (row.open + close) / 2;
       const monthlyRate = avgHc > 0 ? row.leavers / avgHc : null;
       const rolling3m =
         idx >= 2
-          ? (rawRows[idx - 2].leavers + rawRows[idx - 1].leavers + row.leavers) / 3
+          ? (safeRows[idx - 2].leavers + safeRows[idx - 1].leavers + row.leavers) / 3
           : null;
 
       return {
@@ -249,7 +308,7 @@
   }
 
   function summarizeBridgeRows(rows, isFullYear, isPartial) {
-    if (rows.length === 0) {
+    if (!Array.isArray(rows) || rows.length === 0) {
       return {
         open: null,
         hires: null,
@@ -318,7 +377,7 @@
     const targetYear = period === "2025" ? 2025 : period === "2026" ? 2026 : null;
 
     if (role === "Role_CorpGov_Protected") {
-      const enriched = buildEnrichedBridge(data.corpGovBridge2026);
+      const enriched = buildEnrichedBridge(data ? data.corpGovBridge2026 : []);
       if (targetYear === 2025) {
         return {
           rows: [],
@@ -327,6 +386,7 @@
           summary: summarizeBridgeRows([], false, true)
         };
       }
+      // Outer isPartial flags that 2025 rows are absent for "all"; summary still computes FY2026 (12M)
       return {
         rows: enriched,
         noteKey: "bridgeNoteCorpGov",
@@ -336,7 +396,7 @@
     }
 
     if (role === "Role_FieldOps_Manager") {
-      const enriched = buildEnrichedBridge(data.fieldOpsBridgePartial);
+      const enriched = buildEnrichedBridge(data ? data.fieldOpsBridgePartial : []);
       if (targetYear === 2025) {
         const rows2025 = enriched.filter((r) => r.year === 2025);
         return {
@@ -355,29 +415,31 @@
           summary: summarizeBridgeRows(rows2026, false, true)
         };
       }
-      const foTot = data.fieldOps24mTotals;
+      const foTot = data ? data.fieldOps24mTotals : null;
       return {
         rows: enriched,
         noteKey: "bridgeNoteFieldOps",
         isPartial: true,
-        summary: {
-          open: foTot.open,
-          hires: foTot.hires,
-          leavers: foTot.leavers,
-          net: foTot.net,
-          close: foTot.close,
-          avgMonthly: foTot.avg24,
-          avgSimple: null,
-          rateMonthly: null,
-          rateSimple: null,
-          diffPp: null,
-          isFullYear: false,
-          isPartial: true
-        }
+        summary: foTot
+          ? {
+              open: foTot.open,
+              hires: foTot.hires,
+              leavers: foTot.leavers,
+              net: foTot.net,
+              close: foTot.close,
+              avgMonthly: foTot.avg24,
+              avgSimple: null,
+              rateMonthly: null,
+              rateSimple: null,
+              diffPp: null,
+              isFullYear: false,
+              isPartial: true
+            }
+          : summarizeBridgeRows([], false, true)
       };
     }
 
-    const enrichedAll = buildEnrichedBridge(data.companyBridge24m);
+    const enrichedAll = buildEnrichedBridge(data ? data.companyBridge24m : []);
     const filtered = targetYear ? enrichedAll.filter((r) => r.year === targetYear) : enrichedAll;
     return {
       rows: filtered,
@@ -388,6 +450,7 @@
   }
 
   function evaluateAudit(deptResult, reasonResult, viewMode, k, selectedDeptKey, lockAuditCard) {
+    const threshold = normalizeThreshold(k);
     const deptActiveSum = deptResult.rows.reduce((sum, r) => sum + r.active, 0);
     const deptLeaverSum = deptResult.rows.reduce((sum, r) => sum + r.leavers, 0);
     const isBalanced =
@@ -403,9 +466,13 @@
     const displayedLeavers = isNarrowed ? pickedRow.leavers : deptResult.leaversTotal;
 
     const displayedActiveText =
-      viewMode === "masked" ? formatMaskedCount(displayedActive, k) : String(displayedActive);
+      viewMode === "masked"
+        ? formatMaskedCount(displayedActive, threshold)
+        : String(displayedActive);
     const displayedLeaversText =
-      viewMode === "masked" ? formatMaskedCount(displayedLeavers, k) : String(displayedLeavers);
+      viewMode === "masked"
+        ? formatMaskedCount(displayedLeavers, threshold)
+        : String(displayedLeavers);
 
     return {
       isBalanced,
@@ -420,10 +487,11 @@
   }
 
   function evaluateTurnoverComparison(input) {
-    const open = Number(input.open);
-    const close = Number(input.close);
-    const leavers = Number(input.leavers);
-    const monthlyAvg = Number(input.monthlyAvg);
+    const safeInput = input && typeof input === "object" ? input : {};
+    const open = parseStrictNumber(safeInput.open);
+    const close = parseStrictNumber(safeInput.close);
+    const leavers = parseStrictNumber(safeInput.leavers);
+    const monthlyAvg = parseStrictNumber(safeInput.monthlyAvg);
 
     const isValid =
       Number.isFinite(open) &&
@@ -483,7 +551,7 @@
       alerts.push({ tone: "ok", key: "alertMaskedOk", params: { k: String(k) } });
     }
 
-    if (!lockAuditCard && viewMode === "masked") {
+    if (!lockAuditCard) {
       alerts.push({ tone: "warn", key: "alertAuditUnlocked", params: {} });
     }
 
@@ -502,21 +570,30 @@
   }
 
   function evaluateAll(data, state) {
+    if (!data || !data.policy) {
+      throw new Error("TURNOVER_DATA policy is required.");
+    }
     const policy = data.policy;
-    const role = policy.allowedRoles.includes(state.role)
-      ? state.role
+    const safeState = state && typeof state === "object" ? state : {};
+    const role = policy.allowedRoles.includes(safeState.role)
+      ? safeState.role
       : policy.defaults.role;
-    const viewMode = policy.allowedViewModes.includes(state.viewMode)
-      ? state.viewMode
+    const viewMode = policy.allowedViewModes.includes(safeState.viewMode)
+      ? safeState.viewMode
       : policy.defaults.viewMode;
-    const kThreshold = policy.allowedKThresholds.includes(Number(state.kThreshold))
-      ? Number(state.kThreshold)
+    const kNum = parseStrictNumber(safeState.kThreshold);
+    const kThreshold = policy.allowedKThresholds.includes(kNum)
+      ? kNum
       : policy.defaults.kThreshold;
-    const period = policy.allowedPeriods.includes(state.period)
-      ? state.period
+    const period = policy.allowedPeriods.includes(safeState.period)
+      ? safeState.period
       : policy.defaults.period;
-    const lockAuditCard = Boolean(state.lockAuditCard);
-    const selectedDeptKey = typeof state.selectedDeptKey === "string" ? state.selectedDeptKey : "";
+    const lockAuditCard =
+      typeof safeState.lockAuditCard === "boolean"
+        ? safeState.lockAuditCard
+        : Boolean(policy.defaults.lockAuditCard);
+    const selectedDeptKey =
+      typeof safeState.selectedDeptKey === "string" ? safeState.selectedDeptKey : "";
 
     const departments = evaluateDepartments(data, role, viewMode, kThreshold);
     const reasons = evaluateReasons(data, role, viewMode, kThreshold);
@@ -529,13 +606,20 @@
       selectedDeptKey,
       lockAuditCard
     );
-    const probation =
-      Object.prototype.hasOwnProperty.call(data.probationExits, role)
-        ? data.probationExits[role]
-        : data.probationExits.Role_Executive_Unmasked;
-    const alerts = buildAlerts(role, viewMode, kThreshold, lockAuditCard, departments, reasons);
+    const probationExits = data.probationExits || {};
+    const probation = Object.prototype.hasOwnProperty.call(probationExits, role)
+      ? probationExits[role]
+      : probationExits.Role_Executive_Unmasked || { count: 0, total: 0, share: "--" };
+    const alerts = buildAlerts(
+      role,
+      viewMode,
+      kThreshold,
+      lockAuditCard,
+      departments,
+      reasons
+    );
 
-    return {
+    return deepFreeze({
       role,
       viewMode,
       kThreshold,
@@ -548,13 +632,15 @@
       audit,
       probation,
       alerts
-    };
+    });
   }
 
   function buildCsvExport(bridgeResult, headers, totalLabel) {
-    const lines = [headers.map(sanitizeCsvCell).join(",")];
+    const safeHeaders = Array.isArray(headers) ? headers : [];
+    const safeRows = bridgeResult && Array.isArray(bridgeResult.rows) ? bridgeResult.rows : [];
+    const lines = [safeHeaders.map(sanitizeCsvCell).join(",")];
 
-    for (const r of bridgeResult.rows) {
+    for (const r of safeRows) {
       lines.push(
         [
           r.ym,
@@ -572,7 +658,7 @@
       );
     }
 
-    const s = bridgeResult.summary;
+    const s = bridgeResult && bridgeResult.summary ? bridgeResult.summary : null;
     if (s && s.open !== null) {
       lines.push(
         [
