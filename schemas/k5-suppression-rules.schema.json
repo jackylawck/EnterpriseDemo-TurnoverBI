@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/jackylawck/EnterpriseDemo-TurnoverBI/schemas/k5-suppression-rules.schema.json",
-  "title": "k=5 Aggregation & Suppression Rule Config Schema",
-  "description": "Reference schema documenting the cell-suppression thresholds, labels, and scope boundaries implemented in EnterpriseDemo-TurnoverBI v0.3.",
+  "title": "k=5 Grouping & Suppression Rule Config Schema",
+  "description": "Reference schema (aligned with docs v1.1.0) documenting the small-cell thresholds, labels, display controls, and known boundaries implemented in TurnoverBI_Demo.pbix (v0.3).",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -16,7 +16,10 @@
   "properties": {
     "ruleVersion": {
       "type": "string",
-      "const": "v0.3-desktop-poc"
+      "pattern": "^v[0-9]+\\.[0-9]+(-[a-z0-9-]+)?$",
+      "examples": [
+        "v0.3-poc"
+      ]
     },
     "kThreshold": {
       "type": "integer",
@@ -26,17 +29,31 @@
     "departmentAggregation": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["groupBy", "condition", "targetTemplate", "mode"],
+      "required": [
+        "groupBy",
+        "condition",
+        "targetTemplate",
+        "mode"
+      ],
       "properties": {
         "groupBy": {
           "type": "array",
-          "items": { "type": "string" }
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
         },
-        "condition": { "type": "string" },
-        "targetTemplate": { "type": "string" },
+        "condition": {
+          "type": "string"
+        },
+        "targetTemplate": {
+          "type": "string"
+        },
         "mode": {
           "type": "string",
-          "enum": ["static_snapshot_classification"]
+          "enum": [
+            "static_snapshot_classification"
+          ]
         }
       }
     },
@@ -51,11 +68,21 @@
         "tieBreaker"
       ],
       "properties": {
-        "primaryRange": { "type": "string" },
-        "primaryLabel": { "type": "string" },
-        "secondaryEnabledWhen": { "type": "string" },
-        "secondaryLabel": { "type": "string" },
-        "tieBreaker": { "type": "string" }
+        "primaryRange": {
+          "type": "string"
+        },
+        "primaryLabel": {
+          "type": "string"
+        },
+        "secondaryEnabledWhen": {
+          "type": "string"
+        },
+        "secondaryLabel": {
+          "type": "string"
+        },
+        "tieBreaker": {
+          "type": "string"
+        }
       }
     },
     "tableDisplayControls": {
@@ -67,15 +94,56 @@
         "excludeMonthlyDetailOnManagerPage"
       ],
       "properties": {
-        "hideTotals": { "type": "boolean" },
-        "lockAuditCardInteractions": { "type": "boolean" },
-        "excludeMonthlyDetailOnManagerPage": { "type": "boolean" }
+        "hideTotals": {
+          "type": "boolean"
+        },
+        "lockAuditCardInteractions": {
+          "type": "boolean"
+        },
+        "excludeMonthlyDetailOnManagerPage": {
+          "type": "boolean"
+        }
       }
     },
     "knownLimitations": {
       "type": "array",
-      "items": { "type": "string" },
+      "items": {
+        "type": "string"
+      },
       "minItems": 1
     }
-  }
+  },
+  "examples": [
+    {
+      "ruleVersion": "v0.3-poc",
+      "kThreshold": 5,
+      "departmentAggregation": {
+        "groupBy": [
+          "Business_Unit",
+          "Department"
+        ],
+        "condition": "Dept_Active_HC < 5",
+        "targetTemplate": "<Business_Unit> - Other / Aggregated",
+        "mode": "static_snapshot_classification"
+      },
+      "cellSuppression": {
+        "primaryRange": "1 <= count < k",
+        "primaryLabel": "<5 (主抑制)",
+        "secondaryEnabledWhen": "exactly 1 primary-suppressed cell in visual",
+        "secondaryLabel": "Masked (Secondary)",
+        "tieBreaker": "mask 1 cell sorted alphabetically when smallest >= k cells tie"
+      },
+      "tableDisplayControls": {
+        "hideTotals": true,
+        "lockAuditCardInteractions": true,
+        "excludeMonthlyDetailOnManagerPage": true
+      },
+      "knownLimitations": [
+        "Tie-breaking masks only 1 cell when multiple rows share the smallest >= k count.",
+        "Interval disclosure can still occur if totals are obtained outside the masked visual.",
+        "Cross-page disclosure was observed when unmasked executive tabs coexist with masked tabs in TurnoverBI_Demo.pbix.",
+        "REMOVEFILTERS generally does not bypass RLS in Power BI."
+      ]
+    }
+  ]
 }
