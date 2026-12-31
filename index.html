@@ -7,7 +7,7 @@
 
   <!-- SEO Core Meta -->
   <title>離職分析與小樣本保護示範原型 | EnterpriseDemo-TurnoverBI</title>
-  <meta name="description" content="以 352 筆合成資料示範中小企離職分析：24 個月人頭變動橋（月均流失率 15.1% / 18.4%）、動態 k=5 部門合併與小樣本遮罩、雙口徑對賬及 RLS 角色測試紀錄。非 AI 確定性計算。">
+  <meta name="description" content="以 352 筆合成資料示範中小企離職分析：24 個月人頭變動橋（月均流失率 15.1% / 18.4%）、k=5 部門合併與小樣本遮罩、雙口徑對賬及 RLS 角色測試紀錄。非 AI 確定性計算。">
   <meta name="keywords" content="EnterpriseDemo-TurnoverBI, 離職分析, 人力分析, 流失率計算, 月度人頭變動橋, 小樣本保護, k=5, Row-Level Security, Power BI, DAX, HR Analytics, Turnover Analysis, Statistical Disclosure Control, HK PDPO Cap 486">
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
   <meta name="google-site-verification" content="JZ5UohX-CcP_fQV0_DI9VadkKY4ZoTTkUifL88-fIcY">
@@ -23,7 +23,7 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://jackylawck.github.io/EnterpriseDemo-TurnoverBI/">
   <meta property="og:title" content="離職分析與小樣本保護示範原型 | EnterpriseDemo-TurnoverBI">
-  <meta property="og:description" content="免登入、純本地運算的離職分析互動沙盒：比較月均人數與簡單平均流失率差異，體驗動態 k=5 部門合併、角色檢視及跨頁資訊揭露觀察。">
+  <meta property="og:description" content="免登入、純本地運算的離職分析互動沙盒：比較月均人數與簡單平均流失率差異，體驗 k=5 部門合併、角色檢視及跨頁資訊揭露觀察。">
   <meta property="og:locale" content="zh_HK">
   <meta property="og:locale:alternate" content="en_US">
   <meta property="og:site_name" content="Enterprise Demo Framework">
@@ -67,13 +67,13 @@
         "downloadUrl": "https://jackylawck.github.io/EnterpriseDemo-TurnoverBI/TurnoverBI_Demo.pbix",
         "applicationCategory": "BusinessApplication",
         "operatingSystem": "Web Browser, Power BI Desktop",
-        "softwareVersion": "0.3",
+        "softwareVersion": "1.0.0",
         "inLanguage": ["zh-HK", "en"],
         "isAccessibleForFree": true,
         "dateModified": "2026-12-31",
         "author": { "@id": "https://github.com/jackylawck/#author" },
         "publisher": { "@id": "https://jackylawck.github.io/EnterpriseDemo-TurnoverBI/#org" },
-        "description": "Synthetic-data turnover analytics reference prototype (352 rows) demonstrating a 24-month headcount bridge, dynamic k=5 department grouping and suppression, dual-scope reconciliation, static 3-role RLS testing, and cross-page disclosure observations. Deterministic non-AI logic.",
+        "description": "Synthetic-data turnover analytics reference prototype (352 rows) demonstrating a 24-month headcount bridge, k=5 department grouping and suppression, dual-scope reconciliation, static 3-role RLS testing, and cross-page disclosure observations. Deterministic non-AI logic.",
         "license": "https://opensource.org/licenses/MIT"
       },
       {
@@ -124,7 +124,7 @@
 
   <main class="container">
     <section class="hero">
-      <p class="eyebrow" data-i18n="eyebrow">中小企離職流動分析・純合成資料參考原型（v0.3・非 AI 確定性規則）</p>
+      <p class="eyebrow" data-i18n="eyebrow">中小企離職流動分析・純合成資料參考原型（v1.0.0・非 AI 確定性規則）</p>
       <h1 data-i18n="heroTitle">看清離職數字，同時守住小部門私隱：從月均人數口徑到權限邊界的實務示範</h1>
       <p class="lead" data-i18n="heroLead">
         中小型機構在整理年度離職報告時，常見兩個難題：一是下半年集中請人令簡單平均算低了流失率；二是財會、人力資源等小部門只有 2–4 人，直接列數字容易變相指向個別同事。本示範頁以 352 筆虛擬員工紀錄（無真實個資、無 AI 模型），讓你免裝軟件即可試玩月度人數變動橋、小樣本合併保護、角色權限篩選，以及「只遮蔽畫面為何不等同真正安全」。
@@ -384,10 +384,10 @@
           <ul class="clean-list">
             <li><a href="./schemas/employee-master.schema.json">schemas/employee-master.schema.json</a> — <span data-i18n="linkEmpSchema">14 欄員工快照輸入結構（JSON Schema Draft 2020-12）</span></li>
             <li><a href="./schemas/k5-suppression-rules.schema.json">schemas/k5-suppression-rules.schema.json</a> — <span data-i18n="linkK5Schema">k=5 部門合併、主／次級抑制參數與已知限制規格</span></li>
-            <li><a href="./schemas/governance-applicability.json">schemas/governance-applicability.json</a> — <span data-i18n="linkGovJson">法規與 ISO 標準適用性評估清單（v1.1.0・無 AI・純合成資料）</span></li>
-            <li><a href="https://github.com/jackylawck/EnterpriseDemo-TurnoverBI/blob/main/flows/turnover-governance-flow.md" target="_blank" rel="noopener noreferrer">flows/turnover-governance-flow.md</a> — <span data-i18n="linkFlowDoc">資料流與揭露控制 5 步說明（v1.1.0）</span></li>
+            <li><a href="./schemas/governance-applicability.json">schemas/governance-applicability.json</a> — <span data-i18n="linkGovJson">法規與 ISO 標準適用性評估清單（v1.0.0・無 AI・純合成資料）</span></li>
+            <li><a href="https://github.com/jackylawck/EnterpriseDemo-TurnoverBI/blob/main/flows/turnover-governance-flow.md" target="_blank" rel="noopener noreferrer">flows/turnover-governance-flow.md</a> — <span data-i18n="linkFlowDoc">資料流與揭露控制 5 步說明（v1.0.0）</span></li>
             <li><a href="./flows/refresh-alert-flow.sample.json">flows/refresh-alert-flow.sample.json</a> — <span data-i18n="linkFlowSample">未來 Microsoft 365 排程異常通知參考樣板（未接通正式租戶）</span></li>
-            <li><a href="https://github.com/jackylawck/EnterpriseDemo-TurnoverBI/blob/main/docs/GOVERNANCE_AND_APPLICABILITY.md" target="_blank" rel="noopener noreferrer">docs/GOVERNANCE_AND_APPLICABILITY.md</a> — <span data-i18n="linkGovDoc">中英雙語適用性說明與重評觸發條件（v1.1.0）</span></li>
+            <li><a href="https://github.com/jackylawck/EnterpriseDemo-TurnoverBI/blob/main/docs/GOVERNANCE_AND_APPLICABILITY.md" target="_blank" rel="noopener noreferrer">docs/GOVERNANCE_AND_APPLICABILITY.md</a> — <span data-i18n="linkGovDoc">中英雙語適用性說明與重評觸發條件（v1.0.0）</span></li>
             <li><a href="https://github.com/jackylawck/EnterpriseDemo-TurnoverBI/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">SECURITY.md</a> — <span data-i18n="linkSecDoc">資料禁上傳聲明、跨頁揭露限制紀錄與私密通報方式</span></li>
           </ul>
         </div>
@@ -452,7 +452,7 @@
   <footer class="footer">
     <div class="container footer-inner">
       <div class="footer-meta">
-        <p data-i18n="footerLeft">© 2026 EnterpriseDemo-TurnoverBI • Synthetic Non-AI Reference Prototype (v0.3) • MIT License</p>
+        <p data-i18n="footerLeft">© 2026 EnterpriseDemo-TurnoverBI • Synthetic Non-AI Reference Prototype (v1.0.0) • MIT License</p>
         <p class="disclaimer" data-i18n="footerDisclaimer">免責聲明：本專案為離職分析與小樣本保護示範原型，頁面內所有紀錄與部門數值均為合成示範資料，不構成法律、合規認證、資安保證或正式上線建議。</p>
       </div>
       <a href="https://github.com/jackylawck/EnterpriseDemo-TurnoverBI" target="_blank" rel="noopener noreferrer" data-i18n="footerLink">查看 GitHub 原始碼與說明文件</a>
