@@ -7,15 +7,17 @@
 
   <!-- SEO Core Meta -->
   <title>離職分析與小樣本保護示範原型 | EnterpriseDemo-TurnoverBI</title>
-  <meta name="description" content="以純合成資料（352 筆）示範中小企離職流動分析：24 個月人頭變動橋（月均流失率 15.1% / 18.4%）、動態 k=5 部門合併與小樣本遮罩、雙口徑對賬及靜態 RLS 測試紀錄。非 AI 確定性計算，僅供概念驗證。">
+  <meta name="description" content="以 352 筆合成資料示範中小企離職分析：24 個月人頭變動橋（月均流失率 15.1% / 18.4%）、動態 k=5 部門合併與小樣本遮罩、雙口徑對賬及 RLS 角色測試紀錄。非 AI 確定性計算。">
   <meta name="keywords" content="EnterpriseDemo-TurnoverBI, 離職分析, 人力分析, 流失率計算, 月度人頭變動橋, 小樣本保護, k=5, Row-Level Security, Power BI, DAX, HR Analytics, Turnover Analysis, Statistical Disclosure Control, HK PDPO Cap 486">
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
   <meta name="google-site-verification" content="JZ5UohX-CcP_fQV0_DI9VadkKY4ZoTTkUifL88-fIcY">
   <link rel="canonical" href="https://jackylawck.github.io/EnterpriseDemo-TurnoverBI/">
+  <link rel="alternate" hreflang="zh-HK" href="https://jackylawck.github.io/EnterpriseDemo-TurnoverBI/?lang=zh">
+  <link rel="alternate" hreflang="en" href="https://jackylawck.github.io/EnterpriseDemo-TurnoverBI/?lang=en">
+  <link rel="alternate" hreflang="x-default" href="https://jackylawck.github.io/EnterpriseDemo-TurnoverBI/">
 
   <!-- Author Metadata (Hidden from visible UI, preserved for search indexing) -->
   <meta name="author" content="羅子淇 (Jacky Law)">
-  <meta property="article:author" content="羅子淇 (Jacky Law)">
 
   <!-- Open Graph / Social Sharing -->
   <meta property="og:type" content="website">
@@ -60,9 +62,15 @@
         "@id": "https://jackylawck.github.io/EnterpriseDemo-TurnoverBI/#software",
         "name": "EnterpriseDemo-TurnoverBI",
         "alternateName": "離職分析與小樣本保護示範原型",
+        "url": "https://jackylawck.github.io/EnterpriseDemo-TurnoverBI/",
+        "codeRepository": "https://github.com/jackylawck/EnterpriseDemo-TurnoverBI",
+        "downloadUrl": "https://jackylawck.github.io/EnterpriseDemo-TurnoverBI/TurnoverBI_Demo.pbix",
         "applicationCategory": "BusinessApplication",
         "operatingSystem": "Web Browser, Power BI Desktop",
         "softwareVersion": "0.3",
+        "inLanguage": ["zh-HK", "en"],
+        "isAccessibleForFree": true,
+        "dateModified": "2026-12-31",
         "author": { "@id": "https://github.com/jackylawck/#author" },
         "publisher": { "@id": "https://jackylawck.github.io/EnterpriseDemo-TurnoverBI/#org" },
         "description": "Synthetic-data turnover analytics reference prototype (352 rows) demonstrating a 24-month headcount bridge, dynamic k=5 department grouping and suppression, dual-scope reconciliation, static 3-role RLS testing, and cross-page disclosure observations. Deterministic non-AI logic.",
@@ -84,7 +92,7 @@
             "name": "Does visual k=5 masking alone secure a Power BI report for department managers?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "No. In the v0.3 prototype, testing confirmed that if unmasked executive pages stay in the same .pbix file as a masked manager page, restricted roles can infer small-group details by switching tabs. Production deployments should split executive and manager reports into separate semantic models and Power BI Apps."
+              "text": "No. Prototype testing observed that when unmasked executive pages stay inside the same .pbix file as a masked manager page, restricted roles can infer small-group details by switching tabs. Production deployments should split executive and manager reports into separate semantic models and Power BI Apps."
             }
           },
           {
@@ -109,7 +117,7 @@
         <span class="brand-title" data-i18n="brandTitle">離職分析與小樣本保護原型</span>
       </div>
       <nav class="controls" aria-label="Language Switcher">
-        <button type="button" id="langToggle" class="btn-outline">English</button>
+        <button type="button" id="langToggle" class="btn-outline" aria-label="Switch language">English</button>
       </nav>
     </div>
   </header>
@@ -155,39 +163,45 @@
         <p class="subtext" data-i18n="simSub">免登入、免上傳任何公司資料。點選下方五個情境，或手動切換「角色身分」、「保護門檻 k」及「是否展示未遮罩頁」，所有運算均在瀏覽器本地執行，無資料外傳。</p>
       </div>
 
+      <noscript>
+        <div class="explain-box">
+          <p><strong>需要 JavaScript / JavaScript Required：</strong> 互動沙盒、雙語切換與試算器需啟用瀏覽器 JavaScript；你仍可直接瀏覽下方技術規格連結或下載 <code>TurnoverBI_Demo.pbix</code>。</p>
+        </div>
+      </noscript>
+
       <div class="scenario-bar" id="scenarioBar" role="group" aria-label="Simulation scenarios">
-        <button type="button" class="scenario-btn active" data-scenario="s1" aria-pressed="true" data-i18n="btnS1">情境 1：管理層全景（280 / 72）</button>
-        <button type="button" class="scenario-btn" data-scenario="s2" aria-pressed="false" data-i18n="btnS2">情境 2：主管受控視角（k=5 合併）</button>
-        <button type="button" class="scenario-btn" data-scenario="s3" aria-pressed="false" data-i18n="btnS3">情境 3：前線工程主管（112 / 36）</button>
-        <button type="button" class="scenario-btn" data-scenario="s4" aria-pressed="false" data-i18n="btnS4">情境 4：受保護合併組（9 / <5）</button>
-        <button type="button" class="scenario-btn" data-scenario="s5" aria-pressed="false" data-i18n="btnS5">情境 5：跨頁資訊揭露觀察</button>
+        <button type="button" class="scenario-btn active" data-scenario="s1" aria-pressed="true" aria-controls="simResults" data-i18n="btnS1">情境 1：管理層全景（280 / 72）</button>
+        <button type="button" class="scenario-btn" data-scenario="s2" aria-pressed="false" aria-controls="simResults" data-i18n="btnS2">情境 2：主管受控視角（k=5 合併）</button>
+        <button type="button" class="scenario-btn" data-scenario="s3" aria-pressed="false" aria-controls="simResults" data-i18n="btnS3">情境 3：前線工程主管（112 / 36）</button>
+        <button type="button" class="scenario-btn" data-scenario="s4" aria-pressed="false" aria-controls="simResults" data-i18n="btnS4">情境 4：受保護合併組（9 / <5）</button>
+        <button type="button" class="scenario-btn" data-scenario="s5" aria-pressed="false" aria-controls="simResults" data-i18n="btnS5">情境 5：跨頁資訊揭露觀察</button>
       </div>
 
       <div class="control-strip">
-        <label class="ctrl-item">
+        <label class="ctrl-item" for="roleSelect">
           <span data-i18n="lblRoleSelect">模擬角色 (RLS)：</span>
-          <select id="roleSelect" class="cell-select"></select>
+          <select id="roleSelect" class="cell-select" aria-controls="simResults"></select>
         </label>
-        <label class="ctrl-item">
+        <label class="ctrl-item" for="viewModeSelect">
           <span data-i18n="lblViewMode">頁面視圖：</span>
-          <select id="viewModeSelect" class="cell-select"></select>
+          <select id="viewModeSelect" class="cell-select" aria-controls="simResults"></select>
         </label>
-        <label class="ctrl-item">
+        <label class="ctrl-item" for="kThresholdSelect">
           <span data-i18n="lblKThreshold">保護門檻 k：</span>
-          <select id="kThresholdSelect" class="cell-select"></select>
+          <select id="kThresholdSelect" class="cell-select" aria-controls="simResults"></select>
         </label>
-        <label class="ctrl-item">
+        <label class="ctrl-item" for="periodSelect">
           <span data-i18n="lblPeriodSelect">變動橋年份：</span>
-          <select id="periodSelect" class="cell-select"></select>
+          <select id="periodSelect" class="cell-select" aria-controls="simResults"></select>
         </label>
-        <label class="ctrl-item check-inline">
+        <label class="ctrl-item check-inline" for="lockAuditCard">
           <input type="checkbox" id="lockAuditCard" class="cell-check" checked>
           <span data-i18n="lblLockAudit">鎖定對賬卡互動</span>
         </label>
         <button type="button" id="btnReset" class="btn-outline" data-i18n="btnReset">重設預設</button>
       </div>
 
-      <div class="sim-grid" aria-live="polite">
+      <div id="simResults" class="sim-grid" aria-live="polite">
         <div class="panel">
           <h3 data-i18n="panelScope">1. 當前可見範圍與部門分組</h3>
           <div class="kv">
@@ -269,15 +283,15 @@
             <p class="subtext-inline" id="deptHintText"></p>
             <button type="button" id="btnClearDeptPick" class="btn-outline btn-sm" data-i18n="btnClearDeptPick">清除部門點選</button>
           </div>
-          <table class="data-table">
+          <table class="data-table" aria-label="Department counts and k-suppression simulation">
             <thead>
               <tr>
-                <th data-i18n="thDeptGroup">顯示組別／部門名稱</th>
-                <th data-i18n="thBu">業務單元</th>
-                <th class="center" data-i18n="thActive">現職人數</th>
-                <th class="center" data-i18n="thLeavers">離職人數</th>
-                <th class="center" data-i18n="thProtectState">保護狀態</th>
-                <th class="center" data-i18n="thPickDemo">點選模擬</th>
+                <th scope="col" data-i18n="thDeptGroup">顯示組別／部門名稱</th>
+                <th scope="col" data-i18n="thBu">業務單元</th>
+                <th scope="col" class="center" data-i18n="thActive">現職人數</th>
+                <th scope="col" class="center" data-i18n="thLeavers">離職人數</th>
+                <th scope="col" class="center" data-i18n="thProtectState">保護狀態</th>
+                <th scope="col" class="center" data-i18n="thPickDemo">點選模擬</th>
               </tr>
             </thead>
             <tbody id="deptTableBody"></tbody>
@@ -290,13 +304,13 @@
         <summary data-i18n="detReasonTitle">2. 離職原因分佈與遮罩對照表（Exit_Reason）</summary>
         <div class="details-body">
           <p class="subtext" id="reasonHintText"></p>
-          <table class="data-table">
+          <table class="data-table" aria-label="Exit reason distribution and masking">
             <thead>
               <tr>
-                <th data-i18n="thReason">離職原因</th>
-                <th class="center" data-i18n="thReasonDisplay">當前視圖顯示值</th>
-                <th class="center" data-i18n="thReasonShare">佔比（未遮罩時顯示）</th>
-                <th class="center" data-i18n="thProtectState">保護狀態</th>
+                <th scope="col" data-i18n="thReason">離職原因</th>
+                <th scope="col" class="center" data-i18n="thReasonDisplay">當前視圖顯示值</th>
+                <th scope="col" class="center" data-i18n="thReasonShare">佔比（未遮罩時顯示）</th>
+                <th scope="col" class="center" data-i18n="thProtectState">保護狀態</th>
               </tr>
             </thead>
             <tbody id="reasonTableBody"></tbody>
@@ -308,18 +322,18 @@
         <summary data-i18n="detBridgeTitle">3. 月度人頭變動橋（2025-01 至 2026-12）</summary>
         <div class="details-body">
           <p class="subtext" id="bridgeScopeNote"></p>
-          <table class="data-table">
+          <table class="data-table" aria-label="Monthly headcount bridge">
             <thead>
               <tr>
-                <th data-i18n="thYm">月份</th>
-                <th class="center" data-i18n="thOpen">期初</th>
-                <th class="center" data-i18n="thHires">入職</th>
-                <th class="center" data-i18n="thExit">離職</th>
-                <th class="center" data-i18n="thNet">淨增減</th>
-                <th class="center" data-i18n="thClose">期末</th>
-                <th class="center" data-i18n="thAvgHc">月均人數</th>
-                <th class="num" data-i18n="thMonthRate">月流失率</th>
-                <th class="num" data-i18n="thRoll3m">3 個月滾動平均</th>
+                <th scope="col" data-i18n="thYm">月份</th>
+                <th scope="col" class="center" data-i18n="thOpen">期初</th>
+                <th scope="col" class="center" data-i18n="thHires">入職</th>
+                <th scope="col" class="center" data-i18n="thExit">離職</th>
+                <th scope="col" class="center" data-i18n="thNet">淨增減</th>
+                <th scope="col" class="center" data-i18n="thClose">期末</th>
+                <th scope="col" class="center" data-i18n="thAvgHc">月均人數</th>
+                <th scope="col" class="num" data-i18n="thMonthRate">月流失率</th>
+                <th scope="col" class="num" data-i18n="thRoll3m">3 個月滾動平均</th>
               </tr>
             </thead>
             <tbody id="bridgeTableBody"></tbody>
@@ -332,28 +346,28 @@
         <div class="details-body">
           <p class="subtext" data-i18n="detCalcDesc">輸入貴公司的期初、期末、全年離職與實際月均人數，即時比較「月均口徑」與「簡單平均口徑」的差異（全程本地計算，不儲存或上傳任何數字）。</p>
           <div class="custom-grid">
-            <label class="field">
+            <label class="field" for="calcOpen">
               <span data-i18n="lblCalcOpen">年初人數（期初）</span>
-              <input type="number" id="calcOpen" min="1" max="5000" value="207">
+              <input type="number" id="calcOpen" inputmode="numeric" min="1" max="5000" value="207">
             </label>
-            <label class="field">
+            <label class="field" for="calcClose">
               <span data-i18n="lblCalcClose">年末人數（期末）</span>
-              <input type="number" id="calcClose" min="1" max="5000" value="280">
+              <input type="number" id="calcClose" inputmode="numeric" min="1" max="5000" value="280">
             </label>
-            <label class="field">
+            <label class="field" for="calcLeavers">
               <span data-i18n="lblCalcLeavers">全年離職人數</span>
-              <input type="number" id="calcLeavers" min="0" max="5000" value="44">
+              <input type="number" id="calcLeavers" inputmode="numeric" min="0" max="5000" value="44">
             </label>
-            <label class="field">
+            <label class="field" for="calcMonthlyAvg">
               <span data-i18n="lblCalcMonthlyAvg">12 個月平均人數</span>
-              <input type="number" id="calcMonthlyAvg" min="1" max="5000" step="0.1" value="239.5">
+              <input type="number" id="calcMonthlyAvg" inputmode="decimal" min="1" max="5000" step="0.1" value="239.5">
             </label>
           </div>
-          <div id="calcOutput" class="explain-box"></div>
+          <div id="calcOutput" class="explain-box" role="status" aria-live="polite"></div>
           <div class="action-row">
-            <a class="btn-primary" href="./powerbi/People_Analytics_Governed_Demo_v0.3.pbix" download="People_Analytics_Governed_Demo_v0.3.pbix" data-i18n="btnDownloadPbix">下載 Power BI 原型 (.pbix)</a>
+            <a class="btn-primary" href="./TurnoverBI_Demo.pbix" download="TurnoverBI_Demo.pbix" data-i18n="btnDownloadPbix">下載 Power BI 原型 (.pbix)</a>
             <button type="button" id="btnExportCsv" class="btn-outline" data-i18n="btnExportCsv">匯出目前變動橋 (.csv · 防公式注入)</button>
-            <a class="btn-outline" href="https://github.com/jackylawck/EnterpriseDemo-TurnoverBI" target="_blank" rel="noopener noreferrer" data-i18n="btnViewRepo">查看 GitHub 說明與截圖 →</a>
+            <a class="btn-outline" href="https://github.com/jackylawck/EnterpriseDemo-TurnoverBI" target="_blank" rel="noopener noreferrer" data-i18n="btnViewRepo">查看 GitHub 說明與原型 →</a>
           </div>
           <p class="micro-note" data-i18n="pbixNote">備註：.pbix 內僅含 352 筆合成資料，建議以 Power BI Desktop 開啟檢視；正式環境使用真實員工資料前，請參考下方文件進行權限拆分與安全設定。</p>
         </div>
@@ -383,12 +397,12 @@
         <summary data-i18n="det2Title">2. 法規與國際標準適用性概覽</summary>
         <div class="details-body">
           <p data-i18n="det2Disclaimer">本專案為使用合成資料之確定性示範原型，並非已認證之管理體系。下表按實際技術內容與資料性質標示適用情況，避免過度宣稱：</p>
-          <table class="data-table">
+          <table class="data-table" aria-label="Regulatory and standards applicability overview">
             <thead>
               <tr>
-                <th data-i18n="thFramework">法規／標準</th>
-                <th data-i18n="thApplicability">現況判定</th>
-                <th data-i18n="thRationale">實務說明與重評條件</th>
+                <th scope="col" data-i18n="thFramework">法規／標準</th>
+                <th scope="col" data-i18n="thApplicability">現況判定</th>
+                <th scope="col" data-i18n="thRationale">實務說明與重評條件</th>
               </tr>
             </thead>
             <tbody>
